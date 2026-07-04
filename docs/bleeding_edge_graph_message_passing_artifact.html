@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bleeding-Edge Graph Message Passing — Interactive Math Artifact</title>
+  <style>
+    :root{--bg:#070a13;--panel:#0e1628;--panel2:#15233d;--text:#edf5ff;--muted:#a9b7cc;--line:rgba(255,255,255,.13);--cyan:#67e8f9;--blue:#60a5fa;--violet:#c084fc;--green:#86efac;--amber:#fcd34d;--rose:#fb7185;--shadow:0 24px 80px rgba(0,0,0,.42)}
+    *{box-sizing:border-box} body{margin:0;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 12% 0%,rgba(103,232,249,.18),transparent 34%),radial-gradient(circle at 84% 5%,rgba(192,132,252,.18),transparent 35%),linear-gradient(180deg,#070a13,#0a1020 55%,#070a13);line-height:1.45} a{color:var(--cyan)} code{color:var(--cyan)}
+    .wrap{max-width:1240px;margin:auto;padding:28px}.glass{border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-bottom:18px}.intro{padding:32px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:var(--cyan);font-weight:900;font-size:.76rem}.intro h1{font-size:clamp(2rem,5vw,4.55rem);line-height:.96;margin:10px 0}.lead{color:#d7e8fa;max-width:75ch}.btn{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06);color:var(--text);padding:10px 13px;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;margin:4px}.btn:hover,.btn.active{border-color:var(--cyan);background:rgba(103,232,249,.12)}
+    .formula{padding:22px;display:grid;gap:12px}.eq{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;border:1px solid var(--line);border-radius:18px;background:rgba(0,0,0,.22);padding:14px;white-space:pre-wrap;color:#dff7ff}.grid{display:grid;grid-template-columns:390px 1fr;gap:18px}.panel{padding:22px;margin-bottom:18px}.small{color:var(--muted);font-size:.92rem}.cardlist{display:grid;gap:10px}.op{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.045);padding:14px;cursor:pointer;transition:.18s}.op:hover,.op.active{border-color:var(--cyan);background:rgba(103,232,249,.1);transform:translateY(-1px)}.op b{display:flex;justify-content:space-between;gap:10px}.tag{font-size:.74rem;border:1px solid var(--line);border-radius:999px;padding:3px 7px;color:#dcecff;background:rgba(255,255,255,.06)}
+    .viz{height:590px;position:relative;overflow:hidden}.node{position:absolute;border:1px solid var(--line);border-radius:999px;background:linear-gradient(180deg,var(--panel2),var(--panel));display:grid;place-items:center;text-align:center;padding:10px;font-size:.82rem;font-weight:900;box-shadow:0 14px 42px rgba(0,0,0,.32);transition:.22s}.node.hot{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(103,232,249,.12),0 16px 50px rgba(0,0,0,.4);transform:scale(1.06)}.paper{width:104px;height:104px}.claim{width:138px;height:138px}.method{width:104px;height:104px}.concept{width:120px;height:120px}.caveat{width:98px;height:98px}.edge{position:absolute;height:2px;background:linear-gradient(90deg,rgba(103,232,249,.25),rgba(192,132,252,.65));transform-origin:left center}.edge.hot{height:4px;background:linear-gradient(90deg,var(--cyan),var(--violet))}.hyper{position:absolute;border:2px dashed rgba(252,211,77,.5);border-radius:28px;pointer-events:none}.sheafmap{position:absolute;border:1px solid rgba(134,239,172,.65);border-radius:8px;color:var(--green);font-size:.74rem;padding:4px 6px;background:rgba(0,0,0,.35)}
+    .explain{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.045);padding:14px}.box h3{margin:0 0 8px}.meter{height:9px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--blue),var(--cyan))}.compare{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.source{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.04);overflow-wrap:anywhere}.nav{margin-top:16px}
+    @media(max-width:980px){.hero,.grid,.explain{grid-template-columns:1fr}.compare,.sources{grid-template-columns:1fr 1fr}.viz{height:640px}}@media(max-width:620px){.wrap{padding:16px}.sources{grid-template-columns:1fr}.compare{grid-template-columns:1fr}.viz{height:760px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <section class="intro glass">
+      <div class="eyebrow">Beyond RAG: operators over embeddings</div>
+      <h1>Bleeding-edge graph message passing</h1>
+      <p class="lead">Raw embeddings are atoms. Living ideas need operators: relational messages, sparse global attention, hyperedge claim updates, temporal state-space propagation, sheaf diffusion for disagreement, and LLM-semantic message functions.</p>
+      <div class="nav"><a class="btn" href="living_idea_memory_graph_artifact.html">← Living memory graph</a><button class="btn active" data-mode="all">All</button><button class="btn" data-mode="local">Local</button><button class="btn" data-mode="global">Global</button><button class="btn" data-mode="hyper">Hypergraph</button><button class="btn" data-mode="sheaf">Sheaf</button><button class="btn" data-mode="ssm">Temporal SSM</button></div>
+    </section>
+    <aside class="formula glass">
+      <div class="eq">Classic MPNN:
+hᵢ' = φ(hᵢ, AGGⱼ∈N(i) ψ(hᵢ,hⱼ,eᵢⱼ))</div>
+      <div class="eq">Living idea operator:
+hᵢ(t+1)=Update(local messages,
+  global attention, hyperedges,
+  temporal state, provenance,
+  contradiction maps)</div>
+    </aside>
+  </header>
+
+  <main class="grid">
+    <aside>
+      <section class="panel glass"><h2>Operator families</h2><p class="small">Click one. Visualization + math update.</p><div class="cardlist" id="ops"></div></section>
+    </aside>
+    <section class="panel glass"><h2>Idea graph as computation graph</h2><p class="small">Scientific idea node updates from papers, claims, methods, caveats, and user evidence. Different frontiers change the communication pattern.</p><div class="viz" id="viz"></div></section>
+  </main>
+
+  <section class="panel glass">
+    <h2>What changes mathematically?</h2>
+    <div class="explain">
+      <div class="box"><h3 id="mathTitle">Hybrid update</h3><div class="eq" id="mathBox"></div></div>
+      <div class="box"><h3>Why it matters</h3><p id="why" class="small"></p><div class="meter"><span id="fit" style="width:90%"></span></div></div>
+    </div>
+  </section>
+
+  <section class="panel glass">
+    <h2>Frontier map</h2>
+    <div class="compare">
+      <div class="box"><h3>Graph Transformers</h3><p class="small">Local MPNN + global/sparse attention; structural/positional bias.</p></div>
+      <div class="box"><h3>SSM message passing</h3><p class="small">Mamba-like state dynamics for long-range static/temporal graphs.</p></div>
+      <div class="box"><h3>Hypergraph / higher-order</h3><p class="small">Messages through multi-node claims, motifs, cells, experiments.</p></div>
+      <div class="box"><h3>Sheaf diffusion</h3><p class="small">Relation-specific maps preserve disagreement and frame differences.</p></div>
+    </div>
+  </section>
+
+  <section class="panel glass">
+    <h2>Sources</h2>
+    <div class="sources">
+      <div class="source"><b>GraphGPS</b><br/><a href="https://arxiv.org/abs/2205.12454">arxiv.org/abs/2205.12454</a></div>
+      <div class="source"><b>Exphormer</b><br/><a href="https://arxiv.org/abs/2303.06147">arxiv.org/abs/2303.06147</a></div>
+      <div class="source"><b>Relational Graph Transformer</b><br/><a href="https://arxiv.org/abs/2505.10960">arxiv.org/abs/2505.10960</a></div>
+      <div class="source"><b>MP-SSM</b><br/><a href="https://arxiv.org/abs/2505.18728">arxiv.org/abs/2505.18728</a></div>
+      <div class="source"><b>Over-squashing survey</b><br/><a href="https://arxiv.org/html/2308.15568v6">arxiv.org/html/2308.15568v6</a></div>
+      <div class="source"><b>Expressive Power of GNNs</b><br/><a href="https://arxiv.org/html/2308.08235v2">arxiv.org/html/2308.08235v2</a></div>
+      <div class="source"><b>Fractal-node MPNNs</b><br/><a href="https://arxiv.org/html/2511.13010v1">arxiv.org/html/2511.13010v1</a></div>
+      <div class="source"><b>Cooperative Sheaf NNs</b><br/><a href="https://arxiv.org/html/2507.00647v1">arxiv.org/html/2507.00647v1</a></div>
+      <div class="source"><b>Higher-order GNNs</b><br/><a href="https://arxiv.org/html/2406.12841v4">arxiv.org/html/2406.12841v4</a></div>
+      <div class="source"><b>Hypergraph NN advances</b><br/><a href="https://arxiv.org/html/2503.07959v1">arxiv.org/html/2503.07959v1</a></div>
+      <div class="source"><b>Graph Foundation Models</b><br/><a href="https://arxiv.org/abs/2505.15116">arxiv.org/abs/2505.15116</a></div>
+      <div class="source"><b>LLM as Graph Kernel</b><br/><a href="https://arxiv.org/html/2603.14937v3">arxiv.org/html/2603.14937v3</a></div>
+    </div>
+  </section>
+</div>
+<script>
+const ops={
+ all:{name:'Hybrid frontier stack',tag:'recommended',fit:94,math:'hᵢ(t+1)=U[hᵢ(t), MPNNᵣ(i), Attn_G(i), Hyper(i), SSM_t(i), Sheaf(i)]',why:'Best fit for living scientific ideas: preserves local evidence, permits long-range synthesis, represents n-ary claims, tracks temporal change, and keeps disagreement structured.'},
+ local:{name:'Relational local message passing',tag:'MPNN',fit:72,math:'mᵢⱼ = ψ(hᵢ,hⱼ,eᵢⱼ,typeᵢⱼ)\nhᵢ′ = φ(hᵢ, Σⱼ∈N(i) mᵢⱼ)',why:'Strong graph inductive bias. Good for paper→claim→evidence paths, but can over-squash long-range information.'},
+ global:{name:'Graph Transformer / sparse shortcuts',tag:'attention',fit:88,math:'αᵢⱼ = softmax((Qhᵢ·Khⱼ + b_graph(i,j))/√d)\nhᵢ′ = Σⱼ αᵢⱼ Vhⱼ',why:'Lets distant nodes communicate directly or through sparse shortcuts: expander edges, virtual nodes, global centroids, structural biases.'},
+ hyper:{name:'Hypergraph / higher-order passing',tag:'n-ary',fit:91,math:'X′ = σ(Dᵥ⁻¹/² H Wₑ Dₑ⁻¹ Hᵀ Dᵥ⁻¹/² X Θ)',why:'Scientific claims are n-ary: method + dataset + intervention + result + caveat. Hyperedges preserve this structure better than triples.'},
+ sheaf:{name:'Sheaf diffusion',tag:'disagreement',fit:86,math:'h′ = h - η L_sheaf h\nL_sheaf uses learned restriction maps ρᵥₑ',why:'Connected nodes need not become similar. Sheaves model frame translations, contradiction, heterophily, and local consistency.'},
+ ssm:{name:'State-space message passing',tag:'temporal',fit:84,math:'sₜ = A sₜ₋₁ + B mₜ\nhₜ = C sₜ + D mₜ',why:'Imports modern SSM/Mamba-style long-range propagation into graphs. Useful for deep, temporal, continually updated idea memory.'}
+};
+const cards=[['local','Local relational'],['global','Global attention'],['hyper','Hypergraph claims'],['sheaf','Sheaf disagreement'],['ssm','Temporal SSM'],['all','Hybrid stack']];
+const nodes=[['paper','Paper A',9,14,'paper'],['paper','Paper B',32,8,'paper'],['method','Method',69,13,'method'],['claim','Claim hyperedge',39,38,'claim'],['concept','Living idea',68,43,'concept'],['caveat','Caveat / contradiction',18,69,'caveat'],['paper','New evidence t+1',73,72,'paper']];
+const edges=[[0,3],[1,3],[2,3],[3,4],[5,3],[6,4],[6,3],[1,4],[0,4]];let mode='all';
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));renderOps();renderViz();renderMath();}
+function renderOps(){document.getElementById('ops').innerHTML=cards.map(([k,label])=>`<div class="op ${mode===k?'active':''}" data-op="${k}"><b><span>${label}</span><span class="tag">${ops[k].tag}</span></b><p class="small">${ops[k].why}</p></div>`).join('');document.querySelectorAll('.op').forEach(o=>o.onclick=()=>setMode(o.dataset.op));}
+function line(a,b,hot){const A=nodes[a],B=nodes[b],x1=A[2]+6,y1=A[3]+6,x2=B[2]+6,y2=B[3]+6,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;return `<div class="edge ${hot?'hot':''}" style="left:${x1}%;top:${y1}%;width:${len}%;transform:rotate(${ang}deg)"></div>`}
+function renderViz(){let html='';if(mode==='hyper'||mode==='all')html+='<div class="hyper" style="left:13%;top:30%;width:58%;height:44%"></div>';edges.forEach((e,i)=>{const hot=mode==='all'||(mode==='local'&&i<5)||(mode==='global'&&i>=7)||(mode==='hyper'&&[0,1,2,4,6].includes(i))||(mode==='ssm'&&[5,6].includes(i));html+=line(e[0],e[1],hot)});nodes.forEach((n,i)=>{const hot=mode==='all'||(mode==='local'&&[0,1,2,3,5].includes(i))||(mode==='global'&&[0,1,4].includes(i))||(mode==='hyper'&&[0,1,2,3,5,6].includes(i))||(mode==='sheaf'&&[3,5,4].includes(i))||(mode==='ssm'&&[6,4].includes(i));html+=`<div class="node ${n[4]} ${hot?'hot':''}" style="left:${n[2]}%;top:${n[3]}%">${n[1]}</div>`});if(mode==='sheaf'||mode==='all')html+='<div class="sheafmap" style="left:27%;top:61%">ρ: contradiction map</div><div class="sheafmap" style="left:54%;top:42%">ρ: frame alignment</div>';document.getElementById('viz').innerHTML=html;}
+function renderMath(){const o=ops[mode];document.getElementById('mathTitle').textContent=o.name;document.getElementById('mathBox').textContent=o.math;document.getElementById('why').textContent=o.why;document.getElementById('fit').style.width=o.fit+'%';}
+document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));renderOps();renderViz();renderMath();
+</script>
+</body>
+</html>

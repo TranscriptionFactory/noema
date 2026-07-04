@@ -209,6 +209,7 @@ LivingIdeaMemory := {
   update_loop: ingest -> extract -> link -> embed -> validate -> version -> index,
   retrieval_loop: query -> hybrid semantic + graph + temporal retrieval -> answer w/ evidence,
   validation_loop: contradiction checks, confidence scoring, causal/experimental checks where possible,
+  operator_layer: graph/hypergraph/sheaf/transformer/SSM message-passing over embeddings,
   concept_layer: optional SAEs/CAVs/CBMs/VLM concept labels for latent/model-internal concepts
 }
 ```
@@ -263,6 +264,111 @@ Start with a non-parametric living memory before doing model weight updates.
    - Contradiction detection.
    - Drift/forgetting for KG embeddings.
 
+
+## Mathematical operator layer beyond RAG
+
+The living-memory design should not stop at retrieval. Embeddings can be actively transformed by learned or analytic operators. The most relevant mathematical layer is **message passing over a dynamic heterogeneous hypergraph**, not a vanilla vector store.
+
+Baseline message passing has the form:
+
+```text
+h_i' = phi(h_i, AGGREGATE_{j in N(i)} psi(h_i, h_j, e_ij))
+```
+
+For a scientific idea graph, this becomes:
+
+```text
+idea_state_i(t+1) = Update[
+  idea_state_i(t),
+  local_relation_messages(i),
+  global_attention_context(i),
+  hyperedge_claim_messages(i),
+  temporal_state(i),
+  provenance_and_confidence_features(i)
+]
+```
+
+Recommended operators:
+
+| Operator family | Mathematical role | Why it matters for living ideas |
+|---|---|---|
+| Local relational message passing | Update nodes from typed neighbors and edge features | Preserves graph inductive bias: paper -> claim -> method -> evidence |
+| Graph Transformer / global attention | Let distant nodes exchange information directly or sparsely | Reduces long-range bottlenecks and helps multi-hop synthesis |
+| Sparse global shortcuts | Expander edges, virtual nodes, centroids, or learned hubs | Approximates global communication without quadratic all-to-all attention |
+| State-space message passing | SSM/Mamba-like propagation over graph messages | Efficient long-range and temporal propagation; useful for evolving memory |
+| Hypergraph message passing | Vertex -> hyperedge -> vertex propagation | Represents n-ary scientific claims: method + dataset + result + caveat |
+| Sheaf diffusion | Relation-specific maps between local vector spaces | Models disagreement, heterophily, and frame-dependent concept alignment |
+| LLM-mediated messages | LLM/text encoder as semantic message function or graph kernel | Useful for text-rich scientific nodes where semantics dominate raw topology |
+
+## Bleeding-edge graph/message-passing directions
+
+As of 2026, the field is moving beyond ordinary graph convolution toward **hybrid local-global, higher-order, temporal, and foundation-model-enhanced graph learning**.
+
+### 1. Graph Transformers and GPS-style hybrids
+
+Graph Transformers replace purely local aggregation with attention over larger node sets. The practical frontier is not simply dense all-to-all attention; it is hybrid architecture:
+
+```text
+h' = LocalMPNN(real_edges) + GlobalAttention(nodes, structural_biases)
+```
+
+GraphGPS-style models combine positional/structural encodings, local message passing, and global attention. Exphormer-style models add sparse attention using expander edges and virtual nodes. Relational Graph Transformers adapt this pattern to heterogeneous temporal relational data with local sampled attention plus global centroids.
+
+### 2. Over-squashing mitigation
+
+The central failure mode of deep message passing is **over-squashing**: distant information is compressed through narrow graph bottlenecks into fixed-size vectors. Current responses include graph rewiring, spectral/curvature methods, virtual/fractal nodes, attention shortcuts, wider/deeper stability methods, and sparse global communication.
+
+### 3. Message-passing state-space models
+
+A newer direction imports modern sequence-modeling ideas into graphs. Message-Passing State-Space Models embed SSM dynamics directly inside the MPNN framework, aiming for permutation equivariance, long-range propagation, deep stability, and efficient parallel execution across static and temporal graphs.
+
+### 4. Higher-order, hypergraph, and simplicial message passing
+
+Scientific claims are often not binary edges. A claim may bind a method, dataset, intervention, outcome, caveat, and confidence. Hypergraph and higher-order GNNs lift message passing from edges to multi-node cells or hyperedges:
+
+```text
+X' = sigma(D_v^-1/2 H W_e D_e^-1 H^T D_v^-1/2 X Theta)
+```
+
+This is better aligned with experiments and hypotheses than decomposing every claim into brittle triples.
+
+### 5. Sheaf neural networks
+
+Classical GNN smoothing often assumes connected nodes should become similar. Sheaf neural networks generalize graph diffusion by assigning vector spaces to nodes/edges and learned restriction maps between them. This enables relation-specific alignment and can preserve disagreement, contradiction, or different conceptual frames.
+
+```text
+h' = h - eta L_sheaf h
+```
+
+For living scientific ideas, sheaf diffusion is attractive because contradictory evidence should not be averaged away; it should remain structured tension.
+
+### 6. Graph foundation models and LLM-mediated message passing
+
+Graph foundation models aim for pretrained graph backbones with broad transfer. For text-rich graphs, LLMs increasingly serve as node enhancers, semantic kernels, neighborhood selectors, or even message functions. The field is promising but evaluation remains unsettled; strong GNN baselines still matter.
+
+## Implication for the proposed architecture
+
+The recommended representation should therefore be upgraded from:
+
+```text
+vector_store + graph_store + retrieval
+```
+
+to:
+
+```text
+dynamic heterogeneous hypergraph
++ text/image/page/slide embeddings
++ relation-aware local message passing
++ sparse global graph attention
++ temporal/state-space update layer
++ hyperedge claim operators
++ optional sheaf diffusion for contradiction and frame alignment
++ optional LLM semantic message functions
+```
+
+This is the mathematical substrate behind a truly living idea: retrieval finds evidence, but message-passing operators update the idea state.
+
 ## Decision
 
 A better framework exists in the literature if reframed as **memory/knowledge representation** rather than **concept vectors**:
@@ -287,3 +393,18 @@ The prior `Concept Graph Latent Workspace` should be retained, but as a **concep
 - Bayesian-Guided Continual Knowledge Graph Embedding: https://arxiv.org/html/2508.02426v3
 - LLM-empowered KG construction survey: https://arxiv.org/html/2510.20345v1
 - KG-CoI scientific hypothesis generation: https://arxiv.org/html/2411.02382v1
+- GraphGPS: https://arxiv.org/abs/2205.12454
+- Exphormer sparse graph transformers: https://arxiv.org/abs/2303.06147
+- Relational Graph Transformer: https://arxiv.org/abs/2505.10960
+- Message-Passing State-Space Models: https://arxiv.org/abs/2505.18728
+- Over-Squashing in GNNs survey: https://arxiv.org/html/2308.15568v6
+- Expressive Power of GNNs survey: https://arxiv.org/html/2308.08235v2
+- Efficient Long-Range Message Passing with Fractal Nodes: https://arxiv.org/html/2511.13010v1
+- Cooperative Sheaf Neural Networks: https://arxiv.org/html/2507.00647v1
+- Bayesian Sheaf Neural Networks: https://arxiv.org/html/2410.09590
+- Demystifying Higher-Order Graph Neural Networks: https://arxiv.org/html/2406.12841v4
+- Recent Advances in Hypergraph Neural Networks: https://arxiv.org/html/2503.07959v1
+- Graph Foundation Models survey: https://arxiv.org/abs/2505.15116
+- LLM as Graph Kernel: https://arxiv.org/html/2603.14937v3
+- E-LLaGNN: https://arxiv.org/abs/2407.14996
+- Fair Evaluation of Graph Foundation Models: https://arxiv.org/html/2606.24509v1
