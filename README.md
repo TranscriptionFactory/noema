@@ -1,0 +1,12 @@
+# noema
+
+Prototype Dynamic Multimodal Scientific Memory Graph from the docs.
+
+```bash
+python -m noema demo --visualize html --output noema_demo.html
+python -m noema demo --query "How should contradictions update an idea?" --operator hybrid
+python -m noema ingest notes.txt --db memory.json
+python -m noema query memory.json "What evidence supports the idea graph?" --visualize dot --output memory.dot
+```
+
+Current prototype is local + dependency-free: typed nodes/edges/hyperedges, deterministic toy embeddings, hybrid vector+graph retrieval, temporal/provenance metadata, contradiction-aware message passing, and HTML/DOT/JSON visualization.

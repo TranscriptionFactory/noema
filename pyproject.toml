@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "noema"
+version = "0.1.0"
+description = "Prototype living idea memory graph CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Noema" }]
+dependencies = []
+
+[project.scripts]
+noema = "noema.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["noema"]

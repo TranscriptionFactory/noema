@@ -1,0 +1,135 @@
+"""Command-line entry point for the Noema prototype."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import webbrowser
+from pathlib import Path
+
+from .demo import build_demo_graph
+from .model import MemoryGraph, ingest_text
+from .visualize import render_dot, render_html, render_json
+
+DEFAULT_QUERY = "How should a living scientific idea be represented and updated?"
+VISUALIZATIONS = ("none", "json", "dot", "html")
+OPERATORS = ("hybrid", "local", "global", "hyper", "sheaf", "ssm")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="noema",
+        description="Prototype Dynamic Multimodal Scientific Memory Graph CLI.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    demo = subparsers.add_parser("demo", help="Run seeded demo graph from docs.")
+    _add_query_args(demo, include_db=False)
+    demo.add_argument("--save-db", type=Path, help="Write graph JSON after propagation.")
+
+    ingest = subparsers.add_parser("ingest", help="Ingest text notes/documents into a graph JSON file.")
+    ingest.add_argument("inputs", nargs="+", type=Path, help="Text files to ingest.")
+    ingest.add_argument("--db", type=Path, required=True, help="Graph JSON path to create/update.")
+    ingest.add_argument("--from-demo", action="store_true", help="Seed with the demo graph before ingesting if DB is absent.")
+    ingest.add_argument("--visualize", choices=VISUALIZATIONS, default="none")
+    ingest.add_argument("--output", type=Path, help="Visualization output path.")
+
+    query = subparsers.add_parser("query", help="Query a saved graph JSON file.")
+    query.add_argument("db", type=Path, help="Graph JSON path.")
+    query.add_argument("query", help="Question to answer from memory.")
+    _add_query_args(query, include_db=True)
+
+    visualize = subparsers.add_parser("visualize", help="Render a saved graph.")
+    visualize.add_argument("db", type=Path, help="Graph JSON path.")
+    visualize.add_argument("--visualize", choices=("json", "dot", "html"), default="html")
+    visualize.add_argument("--output", type=Path, help="Output path; stdout if omitted.")
+    visualize.add_argument("--open", action="store_true", help="Open HTML output in a browser.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command == "demo":
+        graph = build_demo_graph()
+        result = _run_query(graph, args.query, args.operator, args.steps, args.limit)
+        print(result.answer)
+        if args.save_db:
+            graph.save(args.save_db)
+            print(f"saved graph: {args.save_db}")
+        _maybe_render(graph, args.visualize, args.output, result=result, open_browser=args.open)
+        return 0
+    if args.command == "ingest":
+        if args.db.exists():
+            graph = MemoryGraph.load(args.db)
+        elif args.from_demo:
+            graph = build_demo_graph()
+        else:
+            graph = MemoryGraph()
+        for path in args.inputs:
+            ingest_text(path, graph=graph)
+        graph.save(args.db)
+        print(f"saved graph: {args.db} ({len(graph.nodes)} nodes, {len(graph.edges)} edges)")
+        _maybe_render(graph, args.visualize, args.output)
+        return 0
+    if args.command == "query":
+        graph = MemoryGraph.load(args.db)
+        result = _run_query(graph, args.query, args.operator, args.steps, args.limit)
+        print(result.answer)
+        _maybe_render(graph, args.visualize, args.output, result=result, open_browser=args.open)
+        return 0
+    if args.command == "visualize":
+        graph = MemoryGraph.load(args.db)
+        _maybe_render(graph, args.visualize, args.output, open_browser=args.open)
+        return 0
+    parser.error(f"unknown command {args.command}")
+    return 2
+
+
+def _add_query_args(parser: argparse.ArgumentParser, *, include_db: bool) -> None:
+    if not include_db:
+        parser.add_argument("--query", default=DEFAULT_QUERY, help="Question to run against memory.")
+    parser.add_argument("--operator", choices=OPERATORS, default="hybrid", help="Message-passing operator to apply before query.")
+    parser.add_argument("--steps", type=int, default=1, help="Message-passing propagation steps.")
+    parser.add_argument("--limit", type=int, default=5, help="Number of seed/evidence paths to report.")
+    parser.add_argument("--visualize", choices=VISUALIZATIONS, default="none", help="Visualization format.")
+    parser.add_argument("--output", type=Path, help="Visualization output path; stdout if omitted.")
+    parser.add_argument("--open", action="store_true", help="Open HTML visualization in a browser.")
+
+
+def _run_query(graph: MemoryGraph, query: str, operator: str, steps: int, limit: int):
+    graph.propagate(operator=operator, steps=steps)
+    return graph.query(query, limit=limit, operator=operator)
+
+
+def _maybe_render(
+    graph: MemoryGraph,
+    visualize: str,
+    output: Path | None,
+    *,
+    result=None,
+    open_browser: bool = False,
+) -> None:
+    if visualize == "none":
+        return
+    if visualize == "json":
+        content = render_json(graph, result=result)
+    elif visualize == "dot":
+        content = render_dot(graph, result=result)
+    elif visualize == "html":
+        content = render_html(graph, result=result)
+    else:
+        raise ValueError(f"unknown visualization: {visualize}")
+    if output:
+        output.write_text(content, encoding="utf-8")
+        print(f"wrote {visualize}: {output}")
+        if open_browser and visualize == "html":
+            webbrowser.open(output.resolve().as_uri())
+    else:
+        sys.stdout.write(content)
+        if not content.endswith("\n"):
+            sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
