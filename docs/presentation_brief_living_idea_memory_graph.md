@@ -248,16 +248,18 @@ Do this before model weight updates.
 
 Use these live with the colleague:
 
-1. `docs/living_idea_memory_graph_artifact.html`  
+1. `docs/presentation_brief_living_idea_memory_graph.html`
+   Presentation-quality interactive brief / slide hub built from this document.
+2. `docs/living_idea_memory_graph_artifact.html`
    Best-fit architecture demo: dynamic multimodal scientific memory graph.
 
-2. `docs/runner_up_lightrag_artifact.html`  
+3. `docs/runner_up_lightrag_artifact.html`
    Runner-up demo: LightRAG-style graph + vector retrieval.
 
-3. `docs/bleeding_edge_graph_message_passing_artifact.html`  
+4. `docs/bleeding_edge_graph_message_passing_artifact.html`
    Mathematical operator layer demo: local/global message passing, hypergraphs, sheaves, SSMs.
 
-4. `docs/concept_modeling_latent_space_interactive_guide.html`  
+5. `docs/concept_modeling_latent_space_interactive_guide.html`
    Earlier concept/latent-space framework comparison.
 
 ## Suggested talk outline
@@ -341,6 +343,7 @@ Success criterion:
 
 ## Source documents in this repo
 
+- `docs/presentation_brief_living_idea_memory_graph.html`
 - `docs/concept_modeling_latent_space_literature_review.md`
 - `docs/living_idea_representation_frameworks.md`
 - `docs/concept_modeling_latent_space_interactive_guide.html`

@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Interactive presentation brief for Dynamic Multimodal Scientific Memory Graphs." />
+  <title>Presentation Brief — Living Idea Memory Graph</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050914;
+      --bg2: #081426;
+      --ink: #ecf7ff;
+      --muted: #9fb5ca;
+      --faint: #6d8098;
+      --panel: rgba(255,255,255,.072);
+      --panel2: rgba(255,255,255,.112);
+      --line: rgba(255,255,255,.16);
+      --cyan: #6ee7f9;
+      --blue: #60a5fa;
+      --violet: #a78bfa;
+      --pink: #fb7185;
+      --green: #86efac;
+      --amber: #fcd34d;
+      --red: #f87171;
+      --shadow: 0 30px 90px rgba(0,0,0,.42);
+      --radius: 28px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8ff;
+      --bg2: #eaf1ff;
+      --ink: #07111f;
+      --muted: #41546c;
+      --faint: #64748b;
+      --panel: rgba(255,255,255,.78);
+      --panel2: rgba(255,255,255,.95);
+      --line: rgba(15,23,42,.14);
+      --shadow: 0 28px 80px rgba(30,41,59,.18);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(110,231,249,.24), transparent 34rem),
+        radial-gradient(circle at 82% 8%, rgba(167,139,250,.25), transparent 30rem),
+        radial-gradient(circle at 50% 82%, rgba(134,239,172,.11), transparent 32rem),
+        linear-gradient(145deg, var(--bg), var(--bg2));
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    body:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .34;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at 50% 20%, black, transparent 75%);
+      z-index: -1;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select { font: inherit; }
+    .deck { max-width: 1260px; margin: 0 auto; padding: 24px; }
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8,20,38,.58);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 45px rgba(0,0,0,.26);
+    }
+    [data-theme="light"] .topbar { background: rgba(255,255,255,.68); }
+    .brand { display:flex; align-items:center; gap:10px; min-width:0; padding-left: 8px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 12px;
+      background: conic-gradient(from 210deg, var(--cyan), var(--violet), var(--green), var(--cyan));
+      box-shadow: 0 0 28px rgba(110,231,249,.34);
+    }
+    .brand strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .navrow { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .btn {
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: rgba(255,255,255,.06);
+      padding: 9px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      transition: transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease);
+    }
+    .btn:hover, .btn.active {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--cyan), white 12%);
+      background: rgba(110,231,249,.13);
+      text-decoration: none;
+      box-shadow: 0 0 0 4px rgba(110,231,249,.08);
+    }
+    .btn.small { padding: 7px 10px; font-size: .86rem; }
+    .btn.ghost { background: transparent; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0,1.12fr) minmax(360px,.88fr);
+      gap: 18px;
+      align-items: stretch;
+      min-height: 74vh;
+    }
+    .glass {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+    .hero-copy { padding: clamp(28px,5vw,58px); display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; }
+    .hero-copy:after {
+      content:"";
+      position:absolute; right:-10%; bottom:-18%; width: 440px; height: 440px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(110,231,249,.20), transparent 62%);
+      pointer-events:none;
+    }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .17em; font-weight: 900; font-size: .78rem; }
+    h1 { font-size: clamp(2.65rem, 7vw, 6.8rem); line-height: .88; letter-spacing: -.075em; margin: 16px 0; max-width: 11ch; }
+    .lead { color: #d5e9fb; font-size: clamp(1.03rem,1.8vw,1.26rem); max-width: 69ch; }
+    [data-theme="light"] .lead { color: #26384d; }
+    .thesis {
+      display:grid; gap:10px; max-width: 900px; margin-top: 24px;
+      border-left: 4px solid var(--cyan); padding: 14px 18px;
+      background: rgba(110,231,249,.08); border-radius: 0 20px 20px 0;
+    }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top: 28px; position:relative; z-index:1; }
+    .command { padding: 22px; display:grid; grid-template-rows: auto auto 1fr; gap: 14px; overflow:hidden; position:relative; }
+    .command:before {
+      content:""; position:absolute; inset:auto -18% -30% 18%; height:260px;
+      background: radial-gradient(circle, rgba(167,139,250,.24), transparent 70%); pointer-events:none;
+    }
+    .score-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:10px; position:relative; z-index:1; }
+    .score {
+      border:1px solid var(--line); border-radius:20px; padding:14px;
+      background:rgba(255,255,255,.055);
+    }
+    .score b { display:flex; justify-content:space-between; gap: 10px; }
+    .bar { height: 8px; border-radius: 999px; overflow:hidden; margin-top: 10px; background: rgba(255,255,255,.09); }
+    .bar span { display:block; height:100%; width: var(--w); border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+    .mini-graph { min-height: 320px; position:relative; z-index:1; border:1px solid var(--line); border-radius:24px; background: rgba(0,0,0,.16); overflow:hidden; }
+    [data-theme="light"] .mini-graph { background: rgba(255,255,255,.32); }
+    .orb { position:absolute; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; text-align:center; padding:10px; font-weight:900; font-size:.82rem; box-shadow:0 16px 42px rgba(0,0,0,.22); cursor:pointer; transition:.24s var(--ease); }
+    .orb:hover, .orb.hot { transform: translateY(-3px) scale(1.05); border-color: var(--cyan); box-shadow:0 0 0 5px rgba(110,231,249,.11), 0 20px 52px rgba(0,0,0,.28); }
+    .orb.claim { width:112px; height:112px; left:50%; top:47%; transform:translate(-50%,-50%); background:linear-gradient(160deg, rgba(167,139,250,.72), rgba(96,165,250,.22)); }
+    .orb.paper { width:86px; height:86px; left:11%; top:16%; background:rgba(96,165,250,.28); }
+    .orb.figure { width:82px; height:82px; right:12%; top:17%; background:rgba(134,239,172,.25); }
+    .orb.note { width:78px; height:78px; left:18%; bottom:16%; background:rgba(252,211,77,.26); }
+    .orb.contra { width:88px; height:88px; right:13%; bottom:14%; background:rgba(248,113,113,.24); }
+    .wire { position:absolute; height:2px; background:linear-gradient(90deg, rgba(110,231,249,.25), rgba(167,139,250,.72)); transform-origin:left center; opacity:.75; }
+    .wire.dash { background: repeating-linear-gradient(90deg, rgba(248,113,113,.85) 0 8px, transparent 8px 14px); }
+    .ticker { border:1px solid var(--line); border-radius:18px; padding:12px; min-height: 74px; background: rgba(255,255,255,.055); color:var(--muted); position:relative; z-index:1; }
+    .ticker strong { color:var(--ink); display:block; margin-bottom:4px; }
+    .section { margin: 20px 0; padding: 24px; }
+    .section-head { display:flex; justify-content:space-between; gap:16px; align-items:end; margin-bottom: 16px; }
+    h2 { font-size: clamp(1.75rem,3.5vw,3.2rem); line-height: .98; letter-spacing:-.05em; margin:0; }
+    h3 { margin:0 0 8px; font-size: 1.08rem; letter-spacing:-.02em; }
+    .muted { color: var(--muted); }
+    .kicker { color: var(--cyan); font-weight: 900; text-transform: uppercase; letter-spacing:.14em; font-size:.76rem; }
+    .grid-3 { display:grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .grid-2 { display:grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    .card { border:1px solid var(--line); border-radius:22px; padding:18px; background:rgba(255,255,255,.052); transition:.22s var(--ease); }
+    .card:hover, .card.active { transform:translateY(-2px); border-color:rgba(110,231,249,.55); background:rgba(110,231,249,.09); }
+    .card .icon { width:42px; height:42px; border-radius:15px; display:grid; place-items:center; margin-bottom:12px; background:rgba(110,231,249,.14); color:var(--cyan); font-weight:1000; }
+    .card ul, .callout ul { padding-left: 18px; margin: 10px 0 0; }
+    .card li { margin: 4px 0; }
+    .callout { border:1px solid var(--line); background:rgba(110,231,249,.08); border-radius:24px; padding:18px; }
+    .pipeline { display:grid; grid-template-columns: repeat(7,1fr); gap: 10px; align-items:stretch; }
+    .step {
+      position:relative; min-height:132px; padding:14px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.055); cursor:pointer; overflow:hidden;
+    }
+    .step:after { content:""; position:absolute; inset:auto -30% -35% auto; width:100px; height:100px; border-radius:50%; background:rgba(110,231,249,.12); }
+    .step.active { border-color: var(--cyan); background: rgba(110,231,249,.10); }
+    .step .n { color: var(--cyan); font-weight: 1000; }
+    .detail-box { margin-top:14px; border:1px solid var(--line); border-radius:22px; padding:18px; background:rgba(0,0,0,.16); min-height:104px; }
+    [data-theme="light"] .detail-box { background: rgba(255,255,255,.42); }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin: 6px 0 14px; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; animation: fade .22s var(--ease); }
+    @keyframes fade { from { opacity:.25; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+    .matrix-wrap { overflow:auto; border:1px solid var(--line); border-radius:22px; }
+    table { width:100%; border-collapse:collapse; min-width:760px; }
+    th, td { padding:14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--cyan); font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; background:rgba(255,255,255,.05); }
+    tr:last-child td { border-bottom:0; }
+    tr.dim { opacity:.34; }
+    .tag { display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:999px; padding:4px 8px; margin:2px; color:var(--muted); font-size:.78rem; font-weight:800; }
+    .operator-lab { display:grid; grid-template-columns: minmax(0,.9fr) minmax(360px,1.1fr); gap: 14px; }
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      color: #dcecff;
+      background: rgba(0,0,0,.28);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:16px;
+      overflow:auto;
+    }
+    [data-theme="light"] .formula { color:#102036; background:rgba(255,255,255,.62); }
+    .slider-row { display:grid; grid-template-columns: 140px 1fr 42px; gap:10px; align-items:center; margin:10px 0; }
+    input[type="range"] { width:100%; accent-color: var(--cyan); }
+    .meter-grid { display:grid; gap:10px; }
+    .meter { border:1px solid var(--line); border-radius:17px; padding:12px; background:rgba(255,255,255,.05); }
+    .meter b { display:flex; justify-content:space-between; }
+    .roadmap { display:grid; grid-template-columns: repeat(3,1fr); gap:14px; }
+    .phase { position:relative; padding-top: 28px; }
+    .phase:before { content:""; position:absolute; top:12px; left:18px; right:-32px; height:2px; background:linear-gradient(90deg,var(--cyan),transparent); }
+    .phase:last-child:before { right:70%; }
+    .phase-dot { position:absolute; top:0; left:0; width:26px; height:26px; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 7px rgba(110,231,249,.14); }
+    .query-demo { display:grid; grid-template-columns: minmax(0,.85fr) minmax(360px,1.15fr); gap:14px; }
+    .querybox { display:flex; gap:8px; margin:12px 0; }
+    .querybox input { flex:1; border:1px solid var(--line); border-radius:16px; padding:12px 14px; background:rgba(255,255,255,.06); color:var(--ink); }
+    .answer { border:1px solid var(--line); border-radius:20px; padding:16px; background:rgba(255,255,255,.055); min-height: 238px; }
+    .path { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .path span { border:1px solid var(--line); border-radius:999px; padding:6px 9px; color:var(--muted); font-size:.82rem; }
+    .event-log { display:grid; gap:10px; max-height: 405px; overflow:auto; padding-right:4px; }
+    .event { display:grid; grid-template-columns: 82px 1fr; gap:10px; border:1px solid var(--line); border-radius:18px; padding:12px; background:rgba(255,255,255,.05); }
+    .event time { color:var(--amber); font-weight:900; }
+    .schema { display:grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+    .schema-chip { border:1px solid var(--line); border-radius:18px; padding:12px; background:rgba(255,255,255,.05); cursor:pointer; }
+    .schema-chip.active { border-color:var(--cyan); background:rgba(110,231,249,.10); }
+    .schema-detail { margin-top:14px; }
+    .eval-grid { display:grid; grid-template-columns: minmax(300px,.8fr) minmax(0,1.2fr); gap:14px; align-items:stretch; }
+    .radar { min-height:360px; display:grid; place-items:center; position:relative; overflow:hidden; }
+    .radar svg { width:min(100%,360px); height:auto; filter:drop-shadow(0 20px 32px rgba(0,0,0,.24)); }
+    .checklist { display:grid; gap:8px; }
+    .check { display:grid; grid-template-columns: 34px 1fr auto; gap:10px; align-items:center; border:1px solid var(--line); border-radius:16px; padding:10px; background:rgba(255,255,255,.05); }
+    .box { width:24px; height:24px; border-radius:8px; border:1px solid var(--line); display:grid; place-items:center; color:var(--green); font-weight:1000; }
+    .check.on .box { background:rgba(134,239,172,.15); border-color:var(--green); }
+    .source-list { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+    .source { border:1px solid var(--line); border-radius:18px; padding:13px; background:rgba(255,255,255,.05); }
+    .footer { margin:20px 0 8px; padding:22px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:center; }
+    .progress { position:fixed; left:0; top:0; height:4px; background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green)); width:0; z-index:50; }
+    .present-mode .topbar { display:none; }
+    .present-mode .deck { max-width: 1440px; }
+    .present-mode .slide { min-height: calc(100vh - 48px); display:none; align-content:center; }
+    .present-mode .slide.current { display:grid; }
+    .speaker {
+      border:1px dashed var(--line); border-radius:18px; padding:12px; color:var(--muted); background:rgba(255,255,255,.04); margin-top:12px;
+    }
+    kbd { border:1px solid var(--line); border-bottom-width:3px; border-radius:8px; padding:2px 6px; background:rgba(255,255,255,.08); color:var(--ink); }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+    @media (max-width: 1040px) {
+      .hero, .operator-lab, .query-demo, .eval-grid { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: repeat(2,1fr); }
+      .grid-3, .roadmap, .source-list { grid-template-columns: 1fr; }
+      .schema { grid-template-columns: repeat(2,1fr); }
+      .command { min-height: 560px; }
+    }
+    @media (max-width: 720px) {
+      .deck { padding:14px; }
+      .topbar { position:static; border-radius:24px; grid-template-columns:1fr; }
+      .navrow { justify-content:flex-start; }
+      .hero-copy, .section { padding:20px; }
+      h1 { max-width: none; }
+      .score-grid, .grid-2, .pipeline, .schema { grid-template-columns:1fr; }
+      .querybox { flex-direction:column; }
+      .event { grid-template-columns:1fr; }
+    }
+    @media print {
+      body { background:#fff; color:#111; }
+      .topbar, .progress, .btn { display:none !important; }
+      .glass, .card, .section { box-shadow:none; break-inside:avoid; background:#fff; border-color:#ddd; }
+      .slide { display:block !important; min-height:auto !important; }
+      a { color:#0645ad; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="deck" id="deck">
+    <nav class="topbar" aria-label="Presentation controls">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"></div><strong>Living Idea Memory Graph — Presentation Brief</strong></div>
+      <div class="navrow">
+        <a class="btn small ghost" href="presentation_brief_living_idea_memory_graph.md">Source MD</a>
+        <button class="btn small" id="presentBtn" type="button">Present</button>
+        <button class="btn small" id="themeBtn" type="button">Theme</button>
+        <button class="btn small" id="printBtn" type="button">Print</button>
+      </div>
+    </nav>
+
+    <header class="hero slide current" data-title="Thesis">
+      <section class="hero-copy glass">
+        <div>
+          <div class="eyebrow">Presentation brief · 2026-07-04</div>
+          <h1>Living Idea Representations</h1>
+          <p class="lead">A colleague-ready synthesis of architecture, literature, mathematical operator layer, prototype path, and live demo strategy.</p>
+          <div class="thesis">
+            <strong>One-line thesis</strong>
+            <span>A queryable, evolving representation of an idea should be modeled as a <b>Dynamic Multimodal Scientific Memory Graph</b>: temporal KG/hypergraph + multimodal embeddings + provenance + update history + learned message-passing operators over evidence.</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn" href="#architecture">Explore architecture</a>
+          <a class="btn" href="#prototype">Prototype path</a>
+          <a class="btn" href="living_idea_memory_graph_artifact.html">Open live demo →</a>
+        </div>
+      </section>
+      <aside class="command glass">
+        <div class="score-grid" aria-label="Architecture fit scores">
+          <div class="score"><b>Queryable structure <span>95%</span></b><div class="bar"><span style="--w:95%"></span></div></div>
+          <div class="score"><b>Multimodal fit <span>92%</span></b><div class="bar"><span style="--w:92%"></span></div></div>
+          <div class="score"><b>Continual updates <span>88%</span></b><div class="bar"><span style="--w:88%"></span></div></div>
+          <div class="score"><b>Provenance <span>94%</span></b><div class="bar"><span style="--w:94%"></span></div></div>
+        </div>
+        <div class="mini-graph" id="miniGraph" aria-label="Interactive memory graph preview">
+          <div class="wire" style="width:150px; left:99px; top:96px; transform:rotate(27deg)"></div>
+          <div class="wire" style="width:142px; right:98px; top:98px; transform:rotate(153deg)"></div>
+          <div class="wire" style="width:145px; left:112px; bottom:94px; transform:rotate(-30deg)"></div>
+          <div class="wire dash" style="width:138px; right:110px; bottom:98px; transform:rotate(211deg)"></div>
+          <button class="orb paper" data-orb="paper" type="button">Paper</button>
+          <button class="orb figure" data-orb="figure" type="button">Figure</button>
+          <button class="orb claim hot" data-orb="claim" type="button">Claim</button>
+          <button class="orb note" data-orb="note" type="button">User note</button>
+          <button class="orb contra" data-orb="contra" type="button">Contradiction</button>
+        </div>
+        <div class="ticker" id="ticker"><strong>Claim hyperedge selected</strong>N-ary scientific claims connect method, dataset/population, measurement, result, caveat, evidence, confidence, and timestamp.</div>
+      </aside>
+    </header>
+
+    <main>
+      <section class="section glass slide" id="problem" data-title="Problem">
+        <div class="section-head">
+          <div><div class="kicker">Problem</div><h2>RAG retrieves chunks. Living ideas need state.</h2></div>
+          <span class="tag">core narrative</span>
+        </div>
+        <div class="grid-3">
+          <article class="card"><div class="icon">1</div><h3>Ingest rich sources</h3><p class="muted">Scientific papers, PDFs, slides, figures, tables, equations, user notes, and images.</p></article>
+          <article class="card"><div class="icon">2</div><h3>Preserve evidence semantics</h3><p class="muted">Support, contradiction, refinement, supersession, uncertainty, citations, and source spans.</p></article>
+          <article class="card"><div class="icon">3</div><h3>Update without forgetting</h3><p class="muted">New evidence changes belief state via memory/index updates before risky continual model weight updates.</p></article>
+        </div>
+        <div class="speaker"><b>Speaker cue:</b> “The unit is not a vector. It is a versioned evidence object that can be queried, audited, and revised.”</div>
+      </section>
+
+      <section class="section glass slide" id="recommendation" data-title="Recommendation">
+        <div class="section-head">
+          <div><div class="kicker">Recommendation</div><h2>Use a Dynamic Multimodal Scientific Memory Graph.</h2></div>
+          <button class="btn small" id="copyArch" type="button">Copy architecture object</button>
+        </div>
+        <div class="grid-2">
+          <div class="formula" id="archCode">LivingIdeaMemory := {
+  graph_store: typed KG / hypergraph of entities, claims, methods, artifacts, evidence,
+  vector_store: text, page-image, figure, table, slide, user-note, and concept embeddings,
+  document_store: raw artifacts plus parsed spans/pages/regions,
+  temporal_layer: timestamps, versions, supersedes/contradicts/supports edges,
+  provenance_layer: source, page, figure, paragraph, user, extraction method,
+  update_loop: ingest -> extract -> link -> embed -> validate -> version -> index,
+  retrieval_loop: query -> hybrid semantic + graph + temporal retrieval -> answer w/ evidence,
+  validation_loop: contradiction checks, confidence scoring, causal/experimental checks,
+  operator_layer: graph/hypergraph/sheaf/transformer/SSM message passing over embeddings,
+  concept_layer: optional SAEs/CAVs/CBMs/VLM concept labels for latent/model-internal concepts
+}</div>
+          <div class="callout">
+            <h3>Why this wins</h3>
+            <ul>
+              <li>Explicit graph/hypergraph relations for multi-hop evidence.</li>
+              <li>Multimodal embeddings attached to typed objects instead of isolated chunks.</li>
+              <li>Temporal versioning preserves “what did we believe when?”</li>
+              <li>Contradictions become structure, not overwritten memory.</li>
+              <li>Learned operators can update idea state after retrieval.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="architecture" data-title="Architecture">
+        <div class="section-head">
+          <div><div class="kicker">Architecture flow</div><h2>Click each stage: ingest → extract → link → embed → validate → version → answer.</h2></div>
+          <span class="tag">interactive</span>
+        </div>
+        <div class="pipeline" id="pipeline"></div>
+        <div class="detail-box" id="pipelineDetail"></div>
+      </section>
+
+      <section class="section glass slide" id="comparison" data-title="Comparison">
+        <div class="section-head">
+          <div><div class="kicker">Framework comparison</div><h2>Concept methods are layers, not the whole substrate.</h2></div>
+          <select class="btn small" id="matrixFilter" aria-label="Filter comparison matrix">
+            <option value="all">Show all</option>
+            <option value="concept">Concept-only methods</option>
+            <option value="memory">Memory/retrieval methods</option>
+            <option value="operator">Operator layer</option>
+          </select>
+        </div>
+        <div class="matrix-wrap">
+          <table id="matrix">
+            <thead><tr><th>Framework</th><th>Useful layer</th><th>Why insufficient alone</th><th>Role here</th></tr></thead>
+            <tbody>
+              <tr data-kind="concept"><td>CAVs / probes</td><td>Known contrastive concepts</td><td>Weak open-ended queryability and provenance.</td><td><span class="tag">concept labels</span></td></tr>
+              <tr data-kind="concept"><td>CBMs</td><td>Human-inspectable concept variables</td><td>Needs known vocabulary; brittle for evolving ideas.</td><td><span class="tag">explanations</span></td></tr>
+              <tr data-kind="concept"><td>SAEs / sparse features</td><td>Machine-native concept discovery</td><td>Not a document/user-memory system; online updates hard.</td><td><span class="tag">latent audit</span></td></tr>
+              <tr data-kind="concept"><td>VLM/open vocabulary spaces</td><td>Multimodal labels and retrieval</td><td>Embedding space is not an ontology; weak explicit relations.</td><td><span class="tag">visual search</span></td></tr>
+              <tr data-kind="memory"><td>LightRAG-style graph + vector RAG</td><td>Practical graph/vector backbone</td><td>Mostly text-centric unless extended.</td><td><span class="tag">runner-up</span></td></tr>
+              <tr data-kind="memory"><td>Dynamic / temporal KGs</td><td>Versions, supersession, belief revision</td><td>Need multimodal artifacts + retrieval UX.</td><td><span class="tag">time layer</span></td></tr>
+              <tr data-kind="memory"><td>HyperGraphRAG / hypergraphs</td><td>N-ary scientific claims</td><td>Need extraction, validation, and UI.</td><td><span class="tag">claim layer</span></td></tr>
+              <tr data-kind="operator"><td>Graph transformers / GraphGPS</td><td>Local + global message passing</td><td>Requires graph memory foundation.</td><td><span class="tag">operator layer</span></td></tr>
+              <tr data-kind="operator"><td>Sheaf neural methods</td><td>Translate across disagreement/heterophily</td><td>Useful only once contradictions are explicit.</td><td><span class="tag">disagreement</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="operators" data-title="Operators">
+        <div class="section-head">
+          <div><div class="kicker">Mathematical layer</div><h2>Retrieval finds evidence. Operators update idea state.</h2></div>
+          <span class="tag">live knobs</span>
+        </div>
+        <div class="operator-lab">
+          <div>
+            <div class="tabs" role="tablist" aria-label="Operator family tabs">
+              <button class="btn small active" data-tab="relational" type="button">Relational</button>
+              <button class="btn small" data-tab="global" type="button">Global</button>
+              <button class="btn small" data-tab="hyper" type="button">Hyperedge</button>
+              <button class="btn small" data-tab="sheaf" type="button">Sheaf</button>
+              <button class="btn small" data-tab="ssm" type="button">SSM</button>
+            </div>
+            <div class="tab-panel active" data-panel="relational"><div class="formula">hᵢ′ = φ(hᵢ, AGGREGATEⱼ ψ(hᵢ, hⱼ, eᵢⱼ))</div><p class="muted">Typed edges make support, contradiction, refinement, and supersession behave differently.</p></div>
+            <div class="tab-panel" data-panel="global"><div class="formula">H′ = LocalMP(G, H) + SparseGlobalAttention(H)</div><p class="muted">Long-range synthesis avoids losing distant evidence paths.</p></div>
+            <div class="tab-panel" data-panel="hyper"><div class="formula">mₑ = ψₑ({h_method, h_dataset, h_metric, h_result, h_caveat})</div><p class="muted">Scientific claims are often n-ary objects, not simple triples.</p></div>
+            <div class="tab-panel" data-panel="sheaf"><div class="formula">hᵢ ← hᵢ + Σⱼ ρᵢⱼ(hⱼ) - hᵢ</div><p class="muted">Frame translation helps when adjacent nodes disagree or use different abstractions.</p></div>
+            <div class="tab-panel" data-panel="ssm"><div class="formula">state(t+1) = A(state(t)) + B(message(t))</div><p class="muted">Temporal state-space updates model evolving belief without overwriting history.</p></div>
+          </div>
+          <div class="card">
+            <h3>Operator value simulator</h3>
+            <p class="muted">Adjust weights to see expected impact on synthesis quality. Values are qualitative for presentation discussion.</p>
+            <div class="slider-row"><label for="localWt">Local evidence</label><input id="localWt" type="range" min="0" max="100" value="78" /><output id="localOut">78</output></div>
+            <div class="slider-row"><label for="globalWt">Global links</label><input id="globalWt" type="range" min="0" max="100" value="62" /><output id="globalOut">62</output></div>
+            <div class="slider-row"><label for="temporalWt">Temporal state</label><input id="temporalWt" type="range" min="0" max="100" value="71" /><output id="temporalOut">71</output></div>
+            <div class="slider-row"><label for="contraWt">Contradictions</label><input id="contraWt" type="range" min="0" max="100" value="55" /><output id="contraOut">55</output></div>
+            <div class="meter-grid" id="meters"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="query" data-title="Live query">
+        <div class="section-head">
+          <div><div class="kicker">Query + update demo</div><h2>Simulate hybrid retrieval, evidence paths, and contradiction-aware updates.</h2></div>
+          <span class="tag">interactive</span>
+        </div>
+        <div class="query-demo">
+          <div class="card">
+            <h3>Ask the living memory</h3>
+            <div class="querybox"><input id="queryInput" value="What evidence supports using memory graphs for evolving scientific ideas?" /><button class="btn" id="askBtn" type="button">Ask</button></div>
+            <div class="answer" id="answerBox"></div>
+          </div>
+          <div class="card">
+            <h3>Continual update feed</h3>
+            <div class="hero-actions" style="margin-top:0"><button class="btn small" id="ingestBtn" type="button">+ ingest paper</button><button class="btn small" id="contradictBtn" type="button">+ contradiction</button><button class="btn small" id="resetEvents" type="button">reset</button></div>
+            <div class="event-log" id="eventLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="schema" data-title="Schema">
+        <div class="section-head">
+          <div><div class="kicker">Data model</div><h2>Typed nodes, semantic edges, and hyperedge claims.</h2></div>
+          <span class="tag">schema explorer</span>
+        </div>
+        <div class="schema" id="schemaChips"></div>
+        <div class="schema-detail card" id="schemaDetail"></div>
+      </section>
+
+      <section class="section glass slide" id="prototype" data-title="Prototype">
+        <div class="section-head">
+          <div><div class="kicker">Minimal prototype path</div><h2>Build non-parametric memory first. Add update semantics. Then learned operators.</h2></div>
+          <span class="tag">3 phases</span>
+        </div>
+        <div class="roadmap">
+          <article class="phase card"><div class="phase-dot"></div><h3>Phase 1 · Non-parametric living memory</h3><ul><li>Ingest PDFs, arXiv, slides, text notes, images.</li><li>Create typed nodes/edges and embeddings.</li><li>Hybrid vector seed → graph expansion → temporal/provenance filter → rerank.</li></ul></article>
+          <article class="phase card"><div class="phase-dot"></div><h3>Phase 2 · Richer update semantics</h3><ul><li>Version transactions.</li><li>Explicit contradiction edges.</li><li>Confidence recomputation and concept drift tracking.</li></ul></article>
+          <article class="phase card"><div class="phase-dot"></div><h3>Phase 3 · Learned operator layer</h3><ul><li>Relational message passing.</li><li>Sparse global attention.</li><li>Hypergraph/sheaf/SSM operators and ablations.</li></ul></article>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="evaluation" data-title="Evaluation">
+        <div class="section-head">
+          <div><div class="kicker">Evaluation checklist</div><h2>Measure whether memory graph beats vector-only RAG.</h2></div>
+          <button class="btn small" id="toggleChecks" type="button">Toggle checklist</button>
+        </div>
+        <div class="eval-grid">
+          <div class="radar card" aria-label="Evaluation radar chart">
+            <svg viewBox="0 0 360 360" role="img" aria-label="Radar chart: retrieval, citation, graph quality, updates, multimodal, temporal">
+              <g transform="translate(180 180)">
+                <polygon points="0,-145 126,-72 126,72 0,145 -126,72 -126,-72" fill="none" stroke="rgba(255,255,255,.16)" />
+                <polygon points="0,-98 85,-49 85,49 0,98 -85,49 -85,-49" fill="none" stroke="rgba(255,255,255,.16)" />
+                <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="none" stroke="rgba(255,255,255,.16)" />
+                <line x1="0" y1="0" x2="0" y2="-145" stroke="rgba(255,255,255,.12)" />
+                <line x1="0" y1="0" x2="126" y2="-72" stroke="rgba(255,255,255,.12)" />
+                <line x1="0" y1="0" x2="126" y2="72" stroke="rgba(255,255,255,.12)" />
+                <line x1="0" y1="0" x2="0" y2="145" stroke="rgba(255,255,255,.12)" />
+                <line x1="0" y1="0" x2="-126" y2="72" stroke="rgba(255,255,255,.12)" />
+                <line x1="0" y1="0" x2="-126" y2="-72" stroke="rgba(255,255,255,.12)" />
+                <polygon points="0,-123 111,-63 96,55 0,116 -103,59 -109,-62" fill="rgba(110,231,249,.28)" stroke="#6ee7f9" stroke-width="3" />
+                <text x="0" y="-157" text-anchor="middle" fill="currentColor" font-size="12">retrieval</text>
+                <text x="146" y="-78" text-anchor="start" fill="currentColor" font-size="12">citation</text>
+                <text x="146" y="83" text-anchor="start" fill="currentColor" font-size="12">updates</text>
+                <text x="0" y="165" text-anchor="middle" fill="currentColor" font-size="12">temporal</text>
+                <text x="-146" y="83" text-anchor="end" fill="currentColor" font-size="12">multimodal</text>
+                <text x="-146" y="-78" text-anchor="end" fill="currentColor" font-size="12">graph</text>
+              </g>
+            </svg>
+          </div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="talk" data-title="Talk outline">
+        <div class="section-head">
+          <div><div class="kicker">Suggested talk outline</div><h2>Ten-slide narrative.</h2></div>
+          <span class="tag"><kbd>←</kbd> <kbd>→</kbd> in present mode</span>
+        </div>
+        <div class="grid-2">
+          <ol class="card">
+            <li><b>Motivation:</b> ideas should grow with papers, slides, notes, evidence.</li>
+            <li><b>Why RAG alone is not enough:</b> chunks ≠ belief state.</li>
+            <li><b>Why concept vectors alone are not enough:</b> useful layer, incomplete substrate.</li>
+            <li><b>Recommended architecture:</b> dynamic multimodal memory graph.</li>
+            <li><b>Components:</b> graph, vector, document, temporal, provenance, validation.</li>
+          </ol>
+          <ol start="6" class="card">
+            <li><b>Runner-up:</b> LightRAG-style graph + vector backbone.</li>
+            <li><b>Operator layer:</b> local/global/hypergraph/sheaf/SSM message passing.</li>
+            <li><b>Prototype plan:</b> memory → semantics → learned operators.</li>
+            <li><b>Evaluation:</b> vector-only vs graph vs graph+operators.</li>
+            <li><b>Live demo:</b> use repo artifacts below.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section glass slide" id="sources" data-title="Sources">
+        <div class="section-head">
+          <div><div class="kicker">Demo artifacts + source map</div><h2>Use this as the presentation hub.</h2></div>
+          <span class="tag">local + external</span>
+        </div>
+        <div class="source-list">
+          <a class="source" href="living_idea_memory_graph_artifact.html"><b>Best-fit architecture demo</b><br><span class="muted">Dynamic multimodal scientific memory graph.</span></a>
+          <a class="source" href="runner_up_lightrag_artifact.html"><b>Runner-up demo</b><br><span class="muted">LightRAG-style graph + vector retrieval.</span></a>
+          <a class="source" href="bleeding_edge_graph_message_passing_artifact.html"><b>Math layer demo</b><br><span class="muted">Message passing, hypergraphs, sheaves, SSMs.</span></a>
+          <a class="source" href="concept_modeling_latent_space_interactive_guide.html"><b>Concept/latent guide</b><br><span class="muted">Earlier framework comparison.</span></a>
+          <a class="source" href="living_idea_representation_frameworks.md"><b>Framework literature review</b><br><span class="muted">GraphRAG / memory / multimodal source notes.</span></a>
+          <a class="source" href="concept_modeling_latent_space_literature_review.md"><b>Concept literature review</b><br><span class="muted">CAVs, CBMs, SAEs, causal representations.</span></a>
+        </div>
+        <div class="tabs" style="margin-top:16px">
+          <a class="btn small" href="https://arxiv.org/abs/2410.05779">LightRAG</a>
+          <a class="btn small" href="https://arxiv.org/abs/2405.14831">HippoRAG</a>
+          <a class="btn small" href="https://arxiv.org/abs/2407.01449">ColPali</a>
+          <a class="btn small" href="https://arxiv.org/abs/2205.12454">GraphGPS</a>
+          <a class="btn small" href="https://arxiv.org/abs/2303.06147">Exphormer</a>
+          <a class="btn small" href="https://proceedings.mlr.press/v80/kim18d.html">TCAV</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer glass">
+      <div><b>Presentation controls:</b> click <b>Present</b>, then use <kbd>←</kbd>/<kbd>→</kbd>, <kbd>Esc</kbd>, or number keys.</div>
+      <div class="muted">Built from <code>docs/presentation_brief_living_idea_memory_graph.md</code>.</div>
+    </footer>
+  </div>
+
+  <script>
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    const orbText = {
+      paper: ['Paper selected', 'Source passages carry citations, methods, datasets, extraction metadata, and time of ingestion.'],
+      figure: ['Figure selected', 'Visual/page embeddings keep charts, tables, equations, and slide regions queryable when OCR is weak.'],
+      claim: ['Claim hyperedge selected', 'N-ary scientific claims connect method, dataset/population, measurement, result, caveat, evidence, confidence, and timestamp.'],
+      note: ['User note selected', 'User input becomes first-class evidence with author, timestamp, scope, and links to supported/refined concepts.'],
+      contra: ['Contradiction selected', 'Conflicting evidence becomes an explicit relation that changes uncertainty; it never silently overwrites prior memory.']
+    };
+    $$('.orb').forEach(btn => btn.addEventListener('click', () => {
+      $$('.orb').forEach(o => o.classList.remove('hot'));
+      btn.classList.add('hot');
+      const [title, body] = orbText[btn.dataset.orb];
+      $('#ticker').innerHTML = `<strong>${title}</strong>${body}`;
+    }));
+
+    const pipeline = [
+      ['Ingest', 'Load papers, PDFs, slides, images, tables, equations, user notes, and raw artifacts.'],
+      ['Extract', 'Parse text spans where reliable; preserve page/region/figure/table objects where visual retrieval is stronger.'],
+      ['Link', 'Entity-link claims, methods, datasets, metrics, and concepts into typed graph/hypergraph structure.'],
+      ['Embed', 'Attach dense embeddings to passages, pages, figures, slides, notes, claims, and concepts.'],
+      ['Validate', 'Score confidence from source quality, recency, evidence count, contradiction checks, and human review.'],
+      ['Version', 'Record temporal transactions: supports, contradicts, refines, supersedes, and belief-state deltas.'],
+      ['Answer', 'Hybrid semantic seed → graph expansion → temporal/provenance filter → rerank → answer with evidence paths.']
+    ];
+    const pipelineEl = $('#pipeline');
+    pipeline.forEach(([name, body], i) => {
+      const step = document.createElement('button');
+      step.className = 'step';
+      step.type = 'button';
+      step.innerHTML = `<div class="n">0${i+1}</div><h3>${name}</h3><p class="muted">${body.split(';')[0]}</p>`;
+      step.addEventListener('click', () => setStep(i));
+      pipelineEl.appendChild(step);
+    });
+    function setStep(i) {
+      $$('.step', pipelineEl).forEach((s, idx) => s.classList.toggle('active', idx === i));
+      $('#pipelineDetail').innerHTML = `<h3>${pipeline[i][0]}</h3><p class="muted">${pipeline[i][1]}</p>`;
+    }
+    setStep(0);
+
+    $('#matrixFilter').addEventListener('change', e => {
+      const val = e.target.value;
+      $$('#matrix tbody tr').forEach(row => row.classList.toggle('dim', val !== 'all' && row.dataset.kind !== val));
+    });
+
+    $$('.tabs .btn[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      $$('.btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      $$('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.dataset.panel === tab));
+    }));
+
+    const sliders = ['localWt','globalWt','temporalWt','contraWt'];
+    sliders.forEach(id => $("#" + id).addEventListener('input', updateMeters));
+    function updateMeters() {
+      const vals = Object.fromEntries(sliders.map(id => [id, Number($("#" + id).value)]));
+      sliders.forEach(id => $("#" + id.replace('Wt','Out')).value = vals[id]);
+      const synthesis = Math.round(vals.localWt * .28 + vals.globalWt * .24 + vals.temporalWt * .24 + vals.contraWt * .24);
+      const faithfulness = Math.round(vals.localWt * .35 + vals.temporalWt * .25 + vals.contraWt * .2 + vals.globalWt * .2);
+      const novelty = Math.round(vals.globalWt * .35 + vals.contraWt * .25 + vals.localWt * .2 + vals.temporalWt * .2);
+      $('#meters').innerHTML = [
+        ['Synthesis quality', synthesis], ['Citation faithfulness', faithfulness], ['Hypothesis novelty', novelty]
+      ].map(([label, val]) => `<div class="meter"><b>${label}<span>${val}%</span></b><div class="bar"><span style="--w:${val}%"></span></div></div>`).join('');
+    }
+    updateMeters();
+
+    const baseEvents = [
+      ['T0', 'Seed corpus ingested: GraphRAG survey, LightRAG, HippoRAG, ColPali, temporal KG notes.'],
+      ['T1', 'Claim created: living idea should be graph/hypergraph + multimodal embeddings, not a single vector.'],
+      ['T2', 'Confidence raised: multiple independent frameworks support graph+vector+memory architecture.']
+    ];
+    let eventState = [...baseEvents];
+    function renderEvents() {
+      $('#eventLog').innerHTML = eventState.map(([t, msg]) => `<div class="event"><time>${t}</time><div>${msg}</div></div>`).join('');
+    }
+    function answer() {
+      const q = $('#queryInput').value.trim();
+      $('#answerBox').innerHTML = `<h3>Answer</h3><p>A living idea representation should combine graph/hypergraph structure with multimodal embeddings, temporal provenance, and update semantics. Vector retrieval seeds candidates; graph expansion finds evidence paths; temporal filters preserve current vs historical belief; contradiction edges expose uncertainty.</p><div class="path"><span>query vector</span><span>GraphRAG/LightRAG evidence</span><span>hyperedge claim</span><span>temporal filter</span><span>cited answer</span></div><p class="muted"><b>Question:</b> ${q}</p>`;
+    }
+    $('#askBtn').addEventListener('click', answer);
+    $('#queryInput').addEventListener('keydown', e => { if (e.key === 'Enter') answer(); });
+    $('#ingestBtn').addEventListener('click', () => { eventState.unshift(['T' + eventState.length, 'New paper + slide note ingested: creates supporting evidence edge and a page-image embedding.']); renderEvents(); answer(); });
+    $('#contradictBtn').addEventListener('click', () => { eventState.unshift(['T' + eventState.length, 'Contradictory result added: confidence recalculated; answer now reports mixed evidence instead of overwriting prior claim.']); renderEvents(); answer(); });
+    $('#resetEvents').addEventListener('click', () => { eventState = [...baseEvents]; renderEvents(); answer(); });
+    renderEvents(); answer();
+
+    const schema = {
+      Paper: ['Document-level artifact with authors, venue, date, source URL/path, extraction status.'],
+      Passage: ['Text span with page/section coordinates, citation pointer, embedding, and relation candidates.'],
+      Figure: ['Image/region object with visual embedding, caption, OCR if available, and source coordinates.'],
+      Claim: ['Typed assertion or hyperedge: method, dataset/population, metric, result, caveat, evidence, confidence, timestamp.'],
+      Concept: ['Human/model label linked to claims, methods, features, probes, sparse features, or VLM labels.'],
+      UserNote: ['User-authored evidence with timestamp, scope, links, and provenance.'],
+      supports: ['Positive evidence relation; should include strength, source, extraction method, and time.'],
+      contradicts: ['Conflict relation that raises uncertainty and preserves both sides.'],
+      supersedes: ['Temporal replacement edge for belief revision or newer results.'],
+      refines: ['Narrows or clarifies an existing claim/concept without fully replacing it.'],
+      evaluated_on: ['Connects method/claim to dataset, population, benchmark, or measurement context.'],
+      has_evidence: ['Connects answerable claims to passages/pages/figures/tables/notes.']
+    };
+    Object.keys(schema).forEach((name, idx) => {
+      const chip = document.createElement('button');
+      chip.className = 'schema-chip';
+      chip.type = 'button';
+      chip.textContent = name;
+      chip.addEventListener('click', () => selectSchema(name));
+      $('#schemaChips').appendChild(chip);
+      if (idx === 0) chip.classList.add('active');
+    });
+    function selectSchema(name) {
+      $$('.schema-chip').forEach(c => c.classList.toggle('active', c.textContent === name));
+      $('#schemaDetail').innerHTML = `<h3><code>${name}</code></h3><p class="muted">${schema[name]}</p>`;
+    }
+    selectSchema('Claim');
+
+    const checks = [
+      ['Retrieval recall', 'gold QA set, recall@k'],
+      ['Citation faithfulness', 'citation audit, source-span verification'],
+      ['Graph quality', 'entity-linking precision, edge extraction review'],
+      ['Update behavior', 'before/after answer diffs'],
+      ['Contradiction handling', 'explicit contradicts edges, uncertainty reporting'],
+      ['Temporal reasoning', 'versioned query tests'],
+      ['Multimodal coverage', 'figure/slide/table retrieval tests'],
+      ['Operator value', 'ablation: vector-only vs graph vs graph+operators'],
+      ['Drift/forgetting', 'regression suite over previous questions']
+    ];
+    function renderChecks(on = true) {
+      $('#checklist').innerHTML = checks.map(([a,b], i) => `<div class="check ${on || i < 3 ? 'on' : ''}"><div class="box">✓</div><div><b>${a}</b><br><span class="muted">${b}</span></div><span class="tag">${i+1}</span></div>`).join('');
+    }
+    let checksOn = true;
+    $('#toggleChecks').addEventListener('click', () => { checksOn = !checksOn; renderChecks(checksOn); });
+    renderChecks();
+
+    $('#copyArch').addEventListener('click', async () => {
+      const text = $('#archCode').textContent;
+      try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(text);
+        else throw new Error('Clipboard unavailable');
+        $('#copyArch').textContent = 'Copied';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        $('#copyArch').textContent = 'Copied';
+      }
+      setTimeout(() => $('#copyArch').textContent = 'Copy architecture object', 1000);
+    });
+    $('#themeBtn').addEventListener('click', () => {
+      document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    });
+    $('#printBtn').addEventListener('click', () => window.print());
+
+    const slides = $$('.slide');
+    let slideIndex = 0;
+    function setSlide(i) {
+      slideIndex = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('current', idx === slideIndex));
+      if (document.body.classList.contains('present-mode')) slides[slideIndex].scrollIntoView({block: 'start'});
+    }
+    $('#presentBtn').addEventListener('click', () => {
+      document.body.classList.toggle('present-mode');
+      $('#presentBtn').textContent = document.body.classList.contains('present-mode') ? 'Exit present' : 'Present';
+      setSlide(slideIndex);
+    });
+    document.addEventListener('keydown', e => {
+      if (!document.body.classList.contains('present-mode')) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); setSlide(slideIndex + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); setSlide(slideIndex - 1); }
+      if (e.key === 'Escape') { document.body.classList.remove('present-mode'); $('#presentBtn').textContent = 'Present'; }
+      if (/^[1-9]$/.test(e.key)) setSlide(Number(e.key) - 1);
+    });
+
+    document.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+      $('#progress').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    }, { passive: true });
+  </script>
+</body>
+</html>
