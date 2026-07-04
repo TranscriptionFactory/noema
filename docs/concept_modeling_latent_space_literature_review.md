@@ -4,6 +4,8 @@
 **Scope:** current ML / mechanistic-interpretability / generative-model literature, emphasizing arXiv + primary conference / lab sources.  
 **Question:** how should a research project represent, discover, validate, and manipulate human-meaningful concepts in latent space?
 
+**Interactive guide:** [Concept Modeling + Latent Space: Interactive Guide](concept_modeling_latent_space_interactive_guide.html)
+
 ## Executive takeaways
 
 1. **“Concept” is no longer one thing.** Current work uses at least five operational meanings: human-labeled bottleneck variable, linear direction/subspace, sparse dictionary feature, causal abstraction variable, and controllable generator edit. Treat these as complementary views, not mutually exclusive definitions.
