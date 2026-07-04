@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Living Idea Memory Graph — Interactive Demo</title>
+  <style>
+    :root {
+      --bg:#07111f; --panel:#0d1b2f; --panel2:#10243d; --text:#e8f3ff; --muted:#9fb5cf;
+      --cyan:#67e8f9; --violet:#a78bfa; --green:#86efac; --amber:#fcd34d; --rose:#fb7185;
+      --line:rgba(255,255,255,.12); --shadow:0 24px 70px rgba(0,0,0,.38);
+    }
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 15% 0%,rgba(103,232,249,.18),transparent 34%),radial-gradient(circle at 85% 8%,rgba(167,139,250,.17),transparent 31%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}
+    a{color:var(--cyan)} .wrap{max-width:1220px;margin:0 auto;padding:28px}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch;margin-bottom:18px}.glass{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));box-shadow:var(--shadow);border-radius:26px;backdrop-filter:blur(14px)}
+    .intro{padding:30px}.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-size:.76rem;font-weight:800}.intro h1{font-size:clamp(2.1rem,5vw,4.8rem);line-height:.95;margin:12px 0}.lead{font-size:1.08rem;color:#cfe3f8;max-width:68ch}.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);padding:10px 13px;border-radius:999px;cursor:pointer;font-weight:750;text-decoration:none}.btn:hover,.btn.active{border-color:var(--cyan);background:rgba(103,232,249,.12)}
+    .score{padding:22px;display:grid;gap:12px}.metric{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:14px}.metric b{display:flex;justify-content:space-between}.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--violet));width:70%}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:18px}.panel{padding:22px;margin-bottom:18px}.panel h2{margin:0 0 12px}.small{color:var(--muted);font-size:.92rem}.stage{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stage-card{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:18px;padding:14px;cursor:pointer;min-height:128px}.stage-card:hover,.stage-card.active{border-color:var(--cyan);background:rgba(103,232,249,.1);transform:translateY(-1px)}.stage-card .num{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(103,232,249,.15);color:var(--cyan);font-weight:900}.stage-card h3{margin:10px 0 5px;font-size:1rem}
+    .demo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.querybox{display:flex;gap:8px}.querybox input{flex:1;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22);color:var(--text);padding:12px;font:inherit}.result,.event{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:16px;padding:12px;margin-top:10px}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;margin:3px;color:#cfe3f8;font-size:.78rem}.dot{width:8px;height:8px;border-radius:999px;background:var(--cyan)}
+    .graphbox{height:470px;position:relative;overflow:hidden}.node{position:absolute;display:grid;place-items:center;text-align:center;border-radius:999px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 12px 40px rgba(0,0,0,.28);padding:10px;font-weight:850;font-size:.82rem;cursor:pointer;transition:.18s}.node:hover,.node.hot{transform:scale(1.06);border-color:var(--cyan);box-shadow:0 0 0 4px rgba(103,232,249,.12),0 18px 46px rgba(0,0,0,.32)}.node.paper{width:102px;height:102px}.node.claim{width:132px;height:132px}.node.artifact{width:96px;height:96px}.node.concept{width:116px;height:116px}.node.user{width:90px;height:90px}.edge{position:absolute;height:2px;background:linear-gradient(90deg,rgba(103,232,249,.25),rgba(167,139,250,.55));transform-origin:left center}.edge.dash{background:repeating-linear-gradient(90deg,rgba(252,211,77,.8) 0 9px,transparent 9px 15px)}
+    .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.sticky{position:sticky;top:18px}.schema{display:grid;gap:10px}.schema-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:15px;padding:10px;background:rgba(255,255,255,.04)}.schema-row code{color:var(--cyan)}
+    .timeline{display:grid;gap:10px}.event{display:grid;grid-template-columns:90px 1fr;gap:10px}.event strong{color:var(--amber)}.source-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.source{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.04)}
+    @media (max-width:920px){.hero,.grid,.demo{grid-template-columns:1fr}.stage{grid-template-columns:1fr 1fr}.sticky{position:static}.source-grid{grid-template-columns:1fr}}@media (max-width:560px){.stage{grid-template-columns:1fr}.wrap{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <section class="intro glass">
+        <div class="eyebrow">Best-fit architecture</div>
+        <h1>Dynamic Multimodal Scientific Memory Graph</h1>
+        <p class="lead">A living representation of an idea: scientific papers, slides, figures, user notes, claims, concepts, embeddings, provenance, and temporal updates become one queryable memory.</p>
+        <div class="nav">
+          <button class="btn active" data-focus="all">Whole system</button><button class="btn" data-focus="ingest">Ingest</button><button class="btn" data-focus="graph">Graph</button><button class="btn" data-focus="query">Query</button><button class="btn" data-focus="update">Update</button>
+          <a class="btn" href="runner_up_lightrag_artifact.html">Runner-up: LightRAG →</a>
+        </div>
+      </section>
+      <aside class="score glass">
+        <div class="metric"><b>Queryable structure <span>95%</span></b><div class="bar"><span style="width:95%"></span></div></div>
+        <div class="metric"><b>Multimodal fit <span>92%</span></b><div class="bar"><span style="width:92%"></span></div></div>
+        <div class="metric"><b>Continual updates <span>88%</span></b><div class="bar"><span style="width:88%"></span></div></div>
+        <div class="metric"><b>Scientific provenance <span>94%</span></b><div class="bar"><span style="width:94%"></span></div></div>
+      </aside>
+    </header>
+
+    <main class="grid">
+      <div>
+        <section class="panel glass">
+          <h2>1. Components: from artifacts to living memory</h2>
+          <p class="small">Click a component. Graph + query demo update to show its role.</p>
+          <div class="stage" id="stages"></div>
+        </section>
+
+        <section class="panel glass">
+          <h2>2. Interactive memory graph</h2>
+          <p class="small">Nodes are typed. Edges preserve relation semantics. Temporal/provenance layers prevent silent overwrites.</p>
+          <div class="graphbox" id="graph"></div>
+          <div class="legend"><span class="pill"><span class="dot"></span>Paper</span><span class="pill"><span class="dot" style="background:var(--violet)"></span>Claim / hyperedge</span><span class="pill"><span class="dot" style="background:var(--green)"></span>Multimodal artifact</span><span class="pill"><span class="dot" style="background:var(--amber)"></span>User note / update</span></div>
+        </section>
+
+        <section class="panel glass">
+          <h2>3. Query + continual update simulation</h2>
+          <div class="demo">
+            <div>
+              <div class="querybox"><input id="query" value="What evidence supports using memory graphs for evolving scientific ideas?" /><button class="btn" id="ask">Ask</button></div>
+              <div id="answers"></div>
+            </div>
+            <div>
+              <button class="btn" id="addEvidence">+ Ingest new paper + slide note</button>
+              <button class="btn" id="addContradiction">+ Add contradictory evidence</button>
+              <div id="events" class="timeline"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sticky">
+        <section class="panel glass">
+          <h2>Concept object schema</h2>
+          <div class="schema" id="schema"></div>
+        </section>
+        <section class="panel glass">
+          <h2>Why this wins</h2>
+          <p class="small">Pure embeddings retrieve similarity. A living idea also needs relations, change history, provenance, contradiction, and evidence paths.</p>
+          <div class="result"><b>Core design rule</b><br/>Update memory first; retrain weights only after drift/quality checks.</div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="panel glass">
+      <h2>Sources</h2>
+      <div class="source-grid">
+        <div class="source"><b>GraphRAG survey</b><br/><a href="https://arxiv.org/html/2501.00309v2">arxiv.org/html/2501.00309v2</a></div>
+        <div class="source"><b>LightRAG</b><br/><a href="https://arxiv.org/abs/2410.05779">arxiv.org/abs/2410.05779</a></div>
+        <div class="source"><b>HippoRAG</b><br/><a href="https://arxiv.org/abs/2405.14831">arxiv.org/abs/2405.14831</a></div>
+        <div class="source"><b>RAG-Anything</b><br/><a href="https://arxiv.org/abs/2510.12323">arxiv.org/abs/2510.12323</a></div>
+        <div class="source"><b>ColPali</b><br/><a href="https://arxiv.org/abs/2407.01449">arxiv.org/abs/2407.01449</a></div>
+        <div class="source"><b>HyperGraphRAG</b><br/><a href="https://arxiv.org/html/2503.21322v1">arxiv.org/html/2503.21322v1</a></div>
+        <div class="source"><b>Evolution of KGs</b><br/><a href="https://arxiv.org/html/2310.04835v3">arxiv.org/html/2310.04835v3</a></div>
+        <div class="source"><b>KG-CoI</b><br/><a href="https://arxiv.org/html/2411.02382v1">arxiv.org/html/2411.02382v1</a></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const stages = [
+  ['ingest','Ingest','Papers, PDFs, slides, tables, figures, equations, user notes. Use text + visual document embeddings.'],
+  ['graph','Represent','Typed KG/hypergraph: Paper, Claim, Method, Dataset, Figure, Hypothesis, Concept, UserNote.'],
+  ['query','Retrieve','Vector seeds → graph expansion → temporal/provenance filters → evidence-grounded answer.'],
+  ['update','Evolve','New inputs create versioned transactions; contradictions become edges, not overwrites.'],
+  ['validate','Validate','Claim checks, confidence, source quality, contradiction detection, OOD/drift tests.'],
+  ['concept','Concept layer','Optional SAEs/CAVs/VLM labels attach model-internal concept features.'],
+  ['memory','Memory policy','Non-parametric memory first; periodic embedding/KG refresh after audits.'],
+  ['explain','Explain','Return graph paths, page/slide evidence, timestamps, and uncertainty.']
+];
+const nodes = [
+  ['paper','Paper: HippoRAG',8,10,'paper'],['paper','Paper: GraphRAG',35,5,'paper'],['artifact','Slide deck',72,12,'artifact'],['claim','Claim hyperedge\nKG + vector memory improves multi-hop synthesis',38,35,'claim'],['concept','Concept\nLiving idea',68,43,'concept'],['paper','Paper: RAG-Anything',10,67,'paper'],['artifact','Figure/table evidence',43,70,'artifact'],['user','User note\nnew input',74,72,'user']
+];
+const edges = [[0,3],[1,3],[2,4],[3,4],[5,6],[6,3],[7,4],[7,3]];
+const schema = [['graph_store','typed KG / hypergraph'],['vector_store','text + image + slide embeddings'],['document_store','raw artifacts + spans/pages/regions'],['temporal_layer','versions, timestamps, supersedes'],['provenance_layer','paper/page/figure/user/extractor'],['update_loop','ingest → extract → link → validate'],['retrieval_loop','semantic seed → graph path → answer'],['concept_layer','optional SAE/VLM/CAV features']];
+let mode='all', eventCount=2;
+function renderStages(){document.getElementById('stages').innerHTML=stages.map((s,i)=>`<div class="stage-card ${mode===s[0]?'active':''}" data-mode="${s[0]}"><div class="num">${i+1}</div><h3>${s[1]}</h3><p class="small">${s[2]}</p></div>`).join('');document.querySelectorAll('.stage-card').forEach(c=>c.onclick=()=>setMode(c.dataset.mode));}
+function setMode(m){mode=m;document.querySelectorAll('.btn[data-focus]').forEach(b=>b.classList.toggle('active',b.dataset.focus===m));renderStages();renderGraph();renderAnswers();}
+function renderGraph(){const g=document.getElementById('graph');g.innerHTML='';edges.forEach(([a,b],i)=>{const A=nodes[a],B=nodes[b],x1=A[2]+7,y1=A[3]+7,x2=B[2]+7,y2=B[3]+7,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;g.innerHTML+=`<div class="edge ${i===7?'dash':''}" style="left:${x1}%;top:${y1}%;width:${len}%;transform:rotate(${ang}deg)"></div>`});nodes.forEach((n,i)=>{const hot=mode==='all'||(mode==='ingest'&&['paper','artifact','user'].includes(n[4]))||(mode==='graph'&&['claim','concept'].includes(n[4]))||(mode==='query'&&[1,3,4,6].includes(i))||(mode==='update'&&[7,4,3].includes(i));g.innerHTML+=`<div class="node ${n[4]} ${hot?'hot':''}" style="left:${n[2]}%;top:${n[3]}%">${n[1]}</div>`});}
+function renderSchema(){document.getElementById('schema').innerHTML=schema.map(([k,v])=>`<div class="schema-row"><code>${k}</code><span>${v}</span></div>`).join('');}
+function renderAnswers(){const q=document.getElementById('query').value;document.getElementById('answers').innerHTML=`<div class="result"><b>Hybrid answer path</b><br/>Query: “${q}”<br/><span class="pill">vector seed: memory graph</span><span class="pill">graph path: HippoRAG → claim → living idea</span><span class="pill">temporal filter: latest</span></div><div class="result"><b>Answer sketch</b><br/>Evidence supports a graph+vector memory because graph traversal preserves relations and multi-hop context, multimodal RAG preserves non-text artifacts, and temporal KG methods make updates explicit.</div>`;}
+function renderEvents(){document.getElementById('events').innerHTML=`<div class="event"><strong>v1.0</strong><span>Initial idea from literature review. Confidence 0.72.</span></div><div class="event"><strong>v1.1</strong><span>Added slide artifact + user note. Linked as support edge.</span></div>` + (eventCount>2?`<div class="event"><strong>v1.${eventCount}</strong><span>New paper ingested. Entity linker merged “long-term memory RAG” with HippoRAG cluster. Confidence +0.06.</span></div>`:'') + (eventCount>3?`<div class="event"><strong>v1.${eventCount+1}</strong><span>Contradictory result added. Created <code>contradicts</code> edge; answer now reports uncertainty instead of overwriting belief.</span></div>`:'');}
+document.querySelectorAll('.btn[data-focus]').forEach(b=>b.onclick=()=>setMode(b.dataset.focus));document.getElementById('ask').onclick=renderAnswers;document.getElementById('addEvidence').onclick=()=>{eventCount=3;renderEvents();setMode('update')};document.getElementById('addContradiction').onclick=()=>{eventCount=4;renderEvents();setMode('update')};renderStages();renderSchema();renderGraph();renderAnswers();renderEvents();
+</script>
+</body>
+</html>
