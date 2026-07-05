@@ -9,10 +9,10 @@ from pathlib import Path
 
 from .demo import build_demo_graph
 from .model import MemoryGraph, ingest_text
-from .visualize import render_dot, render_html, render_json
+from .visualize import render_dot, render_graph_ui_html, render_html, render_json
 
 DEFAULT_QUERY = "How should a living scientific idea be represented and updated?"
-VISUALIZATIONS = ("none", "json", "dot", "html")
+VISUALIZATIONS = ("none", "json", "dot", "html", "html3d")
 OPERATORS = ("hybrid", "local", "global", "hyper", "sheaf", "ssm")
 
 
@@ -41,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     visualize = subparsers.add_parser("visualize", help="Render a saved graph.")
     visualize.add_argument("db", type=Path, help="Graph JSON path.")
-    visualize.add_argument("--visualize", choices=("json", "dot", "html"), default="html")
+    visualize.add_argument("--visualize", choices=("json", "dot", "html", "html3d"), default="html")
     visualize.add_argument("--output", type=Path, help="Output path; stdout if omitted.")
     visualize.add_argument("--open", action="store_true", help="Open HTML output in a browser.")
     return parser
@@ -118,12 +118,14 @@ def _maybe_render(
         content = render_dot(graph, result=result)
     elif visualize == "html":
         content = render_html(graph, result=result)
+    elif visualize == "html3d":
+        content = render_graph_ui_html(graph, result=result)
     else:
         raise ValueError(f"unknown visualization: {visualize}")
     if output:
         output.write_text(content, encoding="utf-8")
         print(f"wrote {visualize}: {output}")
-        if open_browser and visualize == "html":
+        if open_browser and visualize in {"html", "html3d"}:
             webbrowser.open(output.resolve().as_uri())
     else:
         sys.stdout.write(content)

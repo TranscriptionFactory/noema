@@ -128,6 +128,52 @@ svg{{width:100%;height:auto;border:1px solid rgba(255,255,255,.12);border-radius
 </div></body></html>"""
 
 
+
+def render_graph_ui_html(graph: MemoryGraph, *, result: QueryResult | None = None) -> str:
+    """Render the CBM-inspired interactive 3D graph UI shell."""
+    from .layout3d import graph_to_layout_data
+
+    payload = graph_to_layout_data(graph, result=result)
+    data = json.dumps(payload, ensure_ascii=False)
+    answer = html.escape(result.answer) if result else "Run a query to highlight evidence paths."
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Noema interactive memory graph</title>
+<script>window.NOEMA_GRAPH_DATA = {data};</script>
+<style>
+:root{{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#050816;color:#e5eefb}}
+body{{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,rgba(103,232,249,.18),transparent 32%),#050816}}
+#root{{min-height:100vh}}
+.fallback{{max-width:1100px;margin:0 auto;padding:32px}}
+.card{{border:1px solid rgba(148,163,184,.22);border-radius:22px;background:rgba(15,23,42,.78);box-shadow:0 24px 80px rgba(0,0,0,.32);padding:22px}}
+pre{{white-space:pre-wrap;overflow:auto;max-height:62vh;background:#020617;border-radius:16px;padding:16px}}
+.badge{{display:inline-flex;margin:4px 6px 4px 0;padding:4px 9px;border:1px solid rgba(148,163,184,.3);border-radius:999px;color:#cbd5e1}}
+</style>
+</head>
+<body>
+<div id="root">
+  <main class="fallback">
+    <h1>Noema interactive memory graph</h1>
+    <p>{answer}</p>
+    <section class="card">
+      <p><strong>{len(payload["nodes"])}</strong> nodes / <strong>{len(payload["edges"])}</strong> edges. Build <code>ui/</code> for the full React Three.js graph UI.</p>
+      <div id="legend"></div>
+      <pre id="graph-json"></pre>
+    </section>
+  </main>
+</div>
+<script>
+const payload = window.NOEMA_GRAPH_DATA;
+document.getElementById('graph-json').textContent = JSON.stringify(payload, null, 2);
+document.getElementById('legend').innerHTML = [...new Set(payload.nodes.map(n => n.label))]
+  .sort().map(label => `<span class="badge">${{label}}</span>`).join('');
+</script>
+</body>
+</html>"""
+
 def _positions(graph: MemoryGraph) -> dict[str, tuple[int, int]]:
     ids = list(graph.nodes)
     center_x, center_y = 550, 380

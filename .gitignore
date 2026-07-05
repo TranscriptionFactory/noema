@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+uv.lock
+node_modules/
+dist/
+ui/dist/
+ui/node_modules/
+notes/
+/noema_demo.html
+ui/tsconfig.tsbuildinfo

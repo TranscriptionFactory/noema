@@ -6,7 +6,8 @@ from pathlib import Path
 
 from noema.cli import main
 from noema.demo import build_demo_graph
-from noema.visualize import render_html
+from noema.layout3d import graph_to_layout_data
+from noema.visualize import render_graph_ui_html, render_html
 
 
 class SmokeTests(unittest.TestCase):
@@ -25,6 +26,23 @@ class SmokeTests(unittest.TestCase):
         output = render_html(graph, result=result)
         self.assertIn("<svg", output)
         self.assertIn("Living idea memory graph", output)
+
+
+    def test_layout3d_exports_graph_ui_contract(self) -> None:
+        graph = build_demo_graph()
+        result = graph.query("living idea memory graph")
+        data = graph_to_layout_data(graph, result=result, iterations=5)
+        self.assertEqual(data["total_nodes"], len(graph.nodes))
+        self.assertTrue(data["nodes"])
+        self.assertTrue(data["edges"])
+        self.assertTrue({"id", "x", "y", "z", "label", "name", "size", "color"}.issubset(data["nodes"][0]))
+
+    def test_html3d_visualization_contains_embedded_graph_data(self) -> None:
+        graph = build_demo_graph()
+        result = graph.query("living idea memory graph")
+        output = render_graph_ui_html(graph, result=result)
+        self.assertIn("window.NOEMA_GRAPH_DATA", output)
+        self.assertIn("Noema interactive memory graph", output)
 
     def test_cli_demo_writes_html(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

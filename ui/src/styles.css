@@ -1,0 +1,30 @@
+:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #050816; color: #e5eefb; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #050816; }
+button, input { font: inherit; }
+.app-shell { display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px; gap: 14px; height: 100vh; padding: 14px; }
+.panel { border: 1px solid rgba(148,163,184,.2); border-radius: 22px; background: rgba(15,23,42,.78); box-shadow: 0 24px 80px rgba(0,0,0,.32); overflow: hidden; }
+.left-panel, .right-panel { padding: 18px; overflow: auto; }
+h1 { margin: 0 0 8px; font-size: 24px; }
+h2 { margin: 18px 0 10px; font-size: 15px; }
+h3 { margin: 18px 0 8px; font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: .08em; }
+.muted { color: #94a3b8; line-height: 1.5; }
+.stage { position: relative; min-width: 0; }
+.scene-wrap { position: absolute; inset: 0; }
+.hud { position: absolute; left: 18px; bottom: 18px; padding: 8px 12px; border-radius: 999px; background: rgba(2,6,23,.72); color: #cbd5e1; border: 1px solid rgba(148,163,184,.2); }
+.filters { display: grid; gap: 8px; }
+.check-row { display: flex; align-items: center; gap: 9px; color: #cbd5e1; }
+.check-row input { accent-color: #67e8f9; }
+.tooltip { position: absolute; right: 18px; top: 18px; display: grid; gap: 3px; padding: 10px 12px; border-radius: 14px; background: rgba(2,6,23,.82); border: 1px solid rgba(103,232,249,.25); pointer-events: none; }
+.tooltip span { color: #94a3b8; font-size: 12px; }
+.detail h2 { margin: 12px 0; font-size: 20px; }
+.detail p { color: #cbd5e1; line-height: 1.5; }
+.pill { display: inline-flex; padding: 4px 9px; border: 1px solid; border-radius: 999px; font-size: 12px; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+dt { color: #94a3b8; } dd { margin: 0; color: #e5eefb; }
+.neighbors { display: grid; gap: 8px; }
+.neighbors button { display: grid; gap: 3px; width: 100%; text-align: left; padding: 10px; border-radius: 12px; border: 1px solid rgba(148,163,184,.16); background: rgba(2,6,23,.55); color: #e5eefb; cursor: pointer; }
+.neighbors button:hover { border-color: rgba(103,232,249,.55); }
+.neighbors span { color: #94a3b8; font-size: 12px; }
+pre { white-space: pre-wrap; overflow: auto; background: rgba(2,6,23,.7); border-radius: 12px; padding: 12px; color: #cbd5e1; }
+@media (max-width: 980px) { .app-shell { grid-template-columns: 1fr; height: auto; } .stage { height: 70vh; } }
