@@ -1,0 +1,20 @@
+digraph NonEntityObjectGraph {
+  graph [rankdir=LR, bgcolor="#07111f", fontname="Inter", pad="0.35"];
+  node [shape=box, style="rounded,filled", fontname="Inter", color="#ffffff44", fontcolor="#e8f3ff", margin="0.12,0.08"];
+  edge [fontname="Inter", color="#94a3b8", fontcolor="#cbd5e1"];
+  "scope:noema_graph_rethink" [label="Scope\nNoema graph rethink", fillcolor="#a78bfa33", color="#a78bfa"];
+  "anchor:review_doc" [label="Anchor\nNon-entity graph structure review", fillcolor="#67e8f933", color="#67e8f9"];
+  "anchor:figure_multimodal_pdf" [label="Anchor\nFigure/table/page artifact", fillcolor="#67e8f933", color="#67e8f9"];
+  "assertion:entity_first_brittle" [label="Assertion\nEntity-first graphs are brittle", fillcolor="#fcd34d33", color="#fcd34d"];
+  "latent:evidence_first_graph" [label="LatentObject\nEvidence-first latent object graph", fillcolor="#86efac33", color="#86efac"];
+  "latent:multimodal_anchor_model" [label="LatentObject\nMultimodal anchor model", fillcolor="#86efac33", color="#86efac"];
+  "event:demote_entities" [label="RelationEvent\nDemote Entity to Name annotation", fillcolor="#fb718533", color="#fb7185"];
+  "name:graphrag_entity" [label="Name\nEntity", fillcolor="#cbd5e133", color="#cbd5e1"];
+  "scope:noema_graph_rethink" -> "anchor:review_doc" [label="contains 0.98", penwidth=3.94];
+  "anchor:review_doc" -> "assertion:entity_first_brittle" [label="supports 0.91", penwidth=3.73];
+  "assertion:entity_first_brittle" -> "latent:evidence_first_graph" [label="motivates 0.88", penwidth=3.64];
+  "anchor:figure_multimodal_pdf" -> "latent:multimodal_anchor_model" [label="exemplifies 0.83", penwidth=3.49];
+  "latent:multimodal_anchor_model" -> "latent:evidence_first_graph" [label="part_of 0.79", penwidth=3.37];
+  "event:demote_entities" -> "name:graphrag_entity" [label="reframes 0.89", penwidth=3.67];
+  "event:demote_entities" -> "latent:evidence_first_graph" [label="promotes 0.89", penwidth=3.67];
+}

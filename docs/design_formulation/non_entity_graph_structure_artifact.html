@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Noema — Non-Entity Object Graph</title>
+  <style>
+    :root{--bg:#07111f;--panel:#0d1b2f;--panel2:#10243d;--text:#e8f3ff;--muted:#9fb5cf;--cyan:#67e8f9;--violet:#a78bfa;--green:#86efac;--amber:#fcd34d;--rose:#fb7185;--line:rgba(255,255,255,.13);--shadow:0 24px 70px rgba(0,0,0,.38)}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(103,232,249,.2),transparent 30%),radial-gradient(circle at 86% 8%,rgba(167,139,250,.2),transparent 33%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}.wrap{max-width:1240px;margin:0 auto;padding:28px}.glass{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));box-shadow:var(--shadow);border-radius:26px;backdrop-filter:blur(14px)}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-bottom:18px}.intro{padding:30px}.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);font-size:.76rem;font-weight:850}.intro h1{font-size:clamp(2.2rem,5vw,4.9rem);line-height:.95;margin:12px 0}.lead{font-size:1.08rem;color:#cfe3f8;max-width:72ch}.callout{padding:20px}.callout b{color:var(--cyan)}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:999px;padding:10px 13px;font-weight:800;cursor:pointer;text-decoration:none}.btn:hover,.btn.active{border-color:var(--cyan);background:rgba(103,232,249,.13)}
+    .grid{display:grid;grid-template-columns:1fr 390px;gap:18px}.panel{padding:22px;margin-bottom:18px}.panel h2{margin:0 0 10px}.small{color:var(--muted);font-size:.92rem}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:18px;padding:14px;cursor:pointer;min-height:132px}.card:hover,.card.active{border-color:var(--cyan);background:rgba(103,232,249,.1)}.card h3{margin:0 0 6px}.tag{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:.76rem;color:#cfe3f8;margin-bottom:10px}
+    .graph{height:520px;position:relative;overflow:hidden}.edge{position:absolute;height:2px;background:linear-gradient(90deg,rgba(103,232,249,.25),rgba(167,139,250,.65));transform-origin:left center}.edge.faded{opacity:.16}.node{position:absolute;border:1px solid var(--line);border-radius:999px;display:grid;place-items:center;text-align:center;padding:9px;font-weight:850;font-size:.78rem;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.26);transition:.18s}.node:hover,.node.hot{transform:scale(1.06);box-shadow:0 0 0 5px rgba(103,232,249,.12),0 20px 50px rgba(0,0,0,.32)}.Scope{background:rgba(167,139,250,.18);border-color:var(--violet)}.Anchor{background:rgba(103,232,249,.16);border-color:var(--cyan)}.Assertion{background:rgba(252,211,77,.16);border-color:var(--amber)}.LatentObject{background:rgba(134,239,172,.15);border-color:var(--green)}.RelationEvent{background:rgba(251,113,133,.16);border-color:var(--rose)}.Name{background:rgba(203,213,225,.12);border-color:#cbd5e1}.hidden{opacity:.13;filter:grayscale(.7)}
+    .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:#cfe3f8;font-size:.78rem}.dot{width:8px;height:8px;border-radius:999px;background:var(--cyan)}.detail{position:sticky;top:18px}.kv{display:grid;grid-template-columns:105px 1fr;gap:8px;border-bottom:1px solid rgba(255,255,255,.08);padding:9px 0}.kv span:first-child{color:var(--muted)}pre{white-space:pre-wrap;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:12px;color:#dbeafe;overflow:auto}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bad,.good{border:1px solid var(--line);border-radius:18px;padding:14px}.bad{background:rgba(251,113,133,.08)}.good{background:rgba(134,239,172,.08)}
+    @media (max-width:980px){.hero,.grid,.compare{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.detail{position:static}}@media (max-width:620px){.cards{grid-template-columns:1fr}.wrap{padding:16px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <section class="intro glass">
+      <div class="eyebrow">Noema graph redesign</div>
+      <h1>Non-entity object graph</h1>
+      <p class="lead">Demote <code>Entity</code> to a mutable name/alias layer. Promote stable anchors, broad scopes, fuzzy latent objects, assertions, and role-bearing relation events.</p>
+      <div class="btns"><button class="btn active" data-filter="All">All</button><button class="btn" data-filter="Anchor">Anchors</button><button class="btn" data-filter="Scope">Scopes</button><button class="btn" data-filter="LatentObject">Latent objects</button><button class="btn" data-filter="RelationEvent">Relation events</button><a class="btn" href="non_entity_graph_structure_literature_review.md">Review doc →</a></div>
+    </section>
+    <aside class="callout glass">
+      <h2>Core shift</h2>
+      <p><b>Before:</b> extract entities → attach chunks → query graph.</p>
+      <p><b>After:</b> anchor evidence → project into spaces → discover fuzzy objects → name them when useful.</p>
+      <pre>membership(anchor, latent_object) → [0, 1]
+project(object, from_space, to_space) → vector
+RelationEvent(type, roles, support)</pre>
+    </aside>
+  </header>
+  <main class="grid">
+    <div>
+      <section class="panel glass">
+        <h2>Object primitives</h2>
+        <p class="small">Click cards or graph nodes to inspect. Names/entities are labels, not identity.</p>
+        <div class="cards" id="cards"></div>
+      </section>
+      <section class="panel glass">
+        <h2>Example graph</h2>
+        <div class="graph" id="graph"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+      <section class="panel glass compare">
+        <div class="bad"><h2>Entity-first failure</h2><p>Forces premature identity, overweights named objects, hides multimodal evidence, and makes merge/split expensive.</p></div>
+        <div class="good"><h2>Evidence-first behavior</h2><p>Keeps anchors stable; lets latent objects remain fuzzy; uses scopes as local frames; stores scientific claims as n-ary relation events.</p></div>
+      </section>
+    </div>
+    <aside class="panel glass detail">
+      <h2>Selected object</h2>
+      <div id="detail"></div>
+      <h2>Retrieval recipe</h2>
+      <pre>1. retrieve Anchors
+2. activate Scopes
+3. score LatentObject membership
+4. traverse RelationEvents by role
+5. consolidate labels after evidence repeats</pre>
+    </aside>
+  </main>
+</div>
+<script>
+const data = {"schema": "noema.non_entity_object_graph.v1", "date": "2026-07-06", "description": "Example evidence-first latent object graph that demotes Entity to mutable Name annotations.", "embedding_spaces": [{"id": "raw_text_space", "purpose": "source-local text retrieval"}, {"id": "vision_layout_space", "purpose": "page, figure, table, and slide retrieval"}, {"id": "idea_space", "purpose": "shared/projected latent idea comparison"}, {"id": "project_space", "purpose": "local context for active project decisions"}], "objects": [{"id": "scope:noema_graph_rethink", "kind": "Scope", "label": "Noema graph rethink", "description": "Active design context for replacing entity-first graph structure.", "membership_policy": "soft: anchors/assertions/latent objects can belong with confidence scores", "state": {"priority": 0.96, "drift": 0.22, "tension": 0.37}}, {"id": "anchor:review_doc", "kind": "Anchor", "label": "Non-entity graph structure review", "source": "docs/design_formulation/non_entity_graph_structure_literature_review.md", "modalities": ["markdown", "text"], "stable": true, "state": {"evidence_strength": 0.92, "recency": 1.0}}, {"id": "anchor:figure_multimodal_pdf", "kind": "Anchor", "label": "Figure/table/page artifact", "source": "example scientific PDF page region", "modalities": ["image", "layout", "caption", "table"], "stable": true, "state": {"evidence_strength": 0.74, "recency": 0.82}}, {"id": "assertion:entity_first_brittle", "kind": "Assertion", "label": "Entity-first graphs are brittle", "description": "Entity boundaries are ambiguous; names bias extraction; multimodal evidence often lacks named entities.", "support": ["anchor:review_doc"], "state": {"confidence": 0.91, "tension": 0.18}}, {"id": "latent:evidence_first_graph", "kind": "LatentObject", "label": "Evidence-first latent object graph", "description": "Fuzzy object discovered from repeated retrieval contexts around anchors, scopes, assertions, and relation events.", "representation": {"prototypes": ["vector:idea_space:eflog_centroid"], "subspace": "projection:anchor_to_idea_space", "exemplars": ["anchor:review_doc", "assertion:entity_first_brittle"], "counterexamples": ["name:graphrag_entity"]}, "state": {"membership_entropy": 0.28, "label_stability": 0.61}}, {"id": "latent:multimodal_anchor_model", "kind": "LatentObject", "label": "Multimodal anchor model", "description": "Pages, regions, figures, tables, equations, notes, commits, and chats as stable source-grounded anchors.", "representation": {"prototypes": ["vector:vision_layout_space:anchor_centroid"], "exemplars": ["anchor:figure_multimodal_pdf"], "counterexamples": []}, "state": {"membership_entropy": 0.34, "label_stability": 0.68}}, {"id": "event:demote_entities", "kind": "RelationEvent", "label": "Demote Entity to Name annotation", "relation_type": "reframes", "roles": {"old_model": "name:graphrag_entity", "new_model": "latent:evidence_first_graph", "evidence": "anchor:review_doc", "scope": "scope:noema_graph_rethink"}, "state": {"confidence": 0.89, "tension": 0.25}}, {"id": "name:graphrag_entity", "kind": "Name", "label": "Entity", "description": "Mutable surface form / alias, not identity. Can annotate a latent object when useful.", "aliases": ["node label", "surface form", "canonical entity"], "state": {"authority": 0.31, "ambiguity": 0.76}}], "memberships": [{"container": "scope:noema_graph_rethink", "member": "anchor:review_doc", "score": 0.98, "evidence": "created for this design question"}, {"container": "scope:noema_graph_rethink", "member": "latent:evidence_first_graph", "score": 0.94, "evidence": "central recommendation"}, {"container": "latent:evidence_first_graph", "member": "assertion:entity_first_brittle", "score": 0.88, "evidence": "review argument"}, {"container": "latent:multimodal_anchor_model", "member": "anchor:figure_multimodal_pdf", "score": 0.83, "evidence": "modality-specific anchor"}, {"container": "latent:evidence_first_graph", "member": "name:graphrag_entity", "score": 0.22, "evidence": "negative/counterexample: entity is annotation, not core"}], "relations": [{"source": "scope:noema_graph_rethink", "target": "anchor:review_doc", "type": "contains", "weight": 0.98}, {"source": "anchor:review_doc", "target": "assertion:entity_first_brittle", "type": "supports", "weight": 0.91}, {"source": "assertion:entity_first_brittle", "target": "latent:evidence_first_graph", "type": "motivates", "weight": 0.88}, {"source": "anchor:figure_multimodal_pdf", "target": "latent:multimodal_anchor_model", "type": "exemplifies", "weight": 0.83}, {"source": "latent:multimodal_anchor_model", "target": "latent:evidence_first_graph", "type": "part_of", "weight": 0.79}, {"source": "event:demote_entities", "target": "name:graphrag_entity", "type": "reframes", "weight": 0.89}, {"source": "event:demote_entities", "target": "latent:evidence_first_graph", "type": "promotes", "weight": 0.89}], "projections": [{"object": "anchor:review_doc", "from_space": "raw_text_space", "to_space": "idea_space", "confidence": 0.9}, {"object": "anchor:figure_multimodal_pdf", "from_space": "vision_layout_space", "to_space": "idea_space", "confidence": 0.74}, {"object": "latent:evidence_first_graph", "from_space": "idea_space", "to_space": "project_space", "confidence": 0.86}]};
+const pos = {
+  "scope:noema_graph_rethink":[7,38,138],"anchor:review_doc":[28,18,118],"anchor:figure_multimodal_pdf":[31,70,126],"assertion:entity_first_brittle":[52,25,136],"latent:evidence_first_graph":[72,42,150],"latent:multimodal_anchor_model":[57,72,136],"event:demote_entities":[72,14,122],"name:graphrag_entity":[91,23,104]
+};
+const kinds=["Scope","Anchor","Assertion","LatentObject","RelationEvent","Name"];
+const colors={Scope:"#a78bfa",Anchor:"#67e8f9",Assertion:"#fcd34d",LatentObject:"#86efac",RelationEvent:"#fb7185",Name:"#cbd5e1"};
+let filter="All", selected=data.objects[0].id;
+function byId(id){return data.objects.find(o=>o.id===id)}
+function isVisible(o){return filter==="All" || o.kind===filter}
+function drawCards(){cards.innerHTML=""; data.objects.forEach(o=>{const el=document.createElement('div'); el.className='card '+(o.id===selected?'active':''); el.innerHTML=`<span class="tag">${o.kind}</span><h3>${o.label}</h3><p class="small">${o.description||o.source||o.membership_policy||''}</p>`; el.onclick=()=>{selected=o.id; draw()}; cards.appendChild(el)})}
+function edgeGeom(a,b){const pa=pos[a], pb=pos[b]; const x1=pa[0], y1=pa[1], x2=pb[0], y2=pb[1]; const dx=x2-x1, dy=y2-y1; return {left:x1, top:y1, len:Math.hypot(dx,dy), deg:Math.atan2(dy,dx)*180/Math.PI}}
+function drawGraph(){graph.innerHTML=""; data.relations.forEach(r=>{const g=edgeGeom(r.source,r.target); const e=document.createElement('div'); e.className='edge '+((filter!=="All" && (!isVisible(byId(r.source)) || !isVisible(byId(r.target))))?'faded':''); e.style.left=g.left+'%'; e.style.top=g.top+'%'; e.style.width=g.len+'%'; e.style.transform=`rotate(${g.deg}deg)`; e.title=`${r.type} ${r.weight}`; graph.appendChild(e)}); data.objects.forEach(o=>{const [x,y,s]=pos[o.id]; const n=document.createElement('div'); n.className=`node ${o.kind} ${o.id===selected?'hot':''} ${isVisible(o)?'':'hidden'}`; n.style.left=`calc(${x}% - ${s/2}px)`; n.style.top=`calc(${y}% - ${s/2}px)`; n.style.width=s+'px'; n.style.height=s+'px'; n.textContent=o.label; n.onclick=()=>{selected=o.id; draw()}; graph.appendChild(n)})}
+function drawLegend(){legend.innerHTML=kinds.map(k=>`<span class="pill"><span class="dot" style="background:${colors[k]}"></span>${k}</span>`).join('')}
+function drawDetail(){const o=byId(selected); const memberships=data.memberships.filter(m=>m.container===o.id||m.member===o.id); const relations=data.relations.filter(r=>r.source===o.id||r.target===o.id); detail.innerHTML=`<div class="kv"><span>kind</span><b>${o.kind}</b></div><div class="kv"><span>id</span><code>${o.id}</code></div><div class="kv"><span>label</span><b>${o.label}</b></div><div class="kv"><span>summary</span><span>${o.description||o.source||o.membership_policy||''}</span></div><div class="kv"><span>memberships</span><span>${memberships.map(m=>`${m.container} ↔ ${m.member} (${m.score})`).join('<br>')||'—'}</span></div><div class="kv"><span>relations</span><span>${relations.map(r=>`${r.source===o.id?'→':'←'} ${r.type} ${r.source===o.id?r.target:r.source}`).join('<br>')||'—'}</span></div><pre>${JSON.stringify(o,null,2)}</pre>`}
+function draw(){document.querySelectorAll('.btn[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter)); drawCards(); drawGraph(); drawLegend(); drawDetail()}
+document.querySelectorAll('.btn[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter; draw()}); draw();
+</script>
+</body>
+</html>
