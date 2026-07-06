@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="860" viewBox="0 0 1280 860">
+<rect width="100%" height="100%" fill="#050816"/>
+<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<text x="36" y="50" fill="#e5eefb" font-family="Inter,Arial" font-size="28" font-weight="700">Noema sheaf-query evidence graph</text>
+<text x="36" y="78" fill="#94a3b8" font-family="Inter,Arial" font-size="15">3D layout projection • node size = activation/salience • orange = query-highlighted evidence</text>
+<line x1="969.4" y1="555.7" x2="348.4" y2="670.0" stroke="#f59e0b" stroke-width="3.2" stroke-opacity="0.72"/>
+<line x1="969.4" y1="555.7" x2="481.7" y2="599.7" stroke="#f59e0b" stroke-width="3.2" stroke-opacity="0.72"/>
+<line x1="348.4" y1="670.0" x2="574.9" y2="693.7" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<line x1="481.7" y1="599.7" x2="574.9" y2="693.7" stroke="#f59e0b" stroke-width="3.2" stroke-opacity="0.72"/>
+<line x1="676.6" y1="339.9" x2="574.9" y2="693.7" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<line x1="418.6" y1="268.6" x2="574.9" y2="693.7" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<line x1="931.4" y1="770.0" x2="418.6" y2="268.6" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<line x1="550.9" y1="90.0" x2="193.3" y2="393.6" stroke="#f59e0b" stroke-width="3.2" stroke-opacity="0.72"/>
+<line x1="193.3" y1="393.6" x2="481.7" y2="599.7" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<line x1="397.4" y1="421.2" x2="348.4" y2="670.0" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<line x1="397.4" y1="421.2" x2="574.9" y2="693.7" stroke="#f59e0b" stroke-width="3.2" stroke-opacity="0.72"/>
+<line x1="862.2" y1="293.4" x2="574.9" y2="693.7" stroke="#334155" stroke-width="1.6" stroke-opacity="0.72"/>
+<circle cx="550.9" cy="90.0" r="16.5" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="574.4" y="95.0" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Sheaf contradiction maps</text>
+<circle cx="676.6" cy="339.9" r="16.7" fill="#fbbf24" fill-opacity="0.82" stroke="#e5eefb" stroke-width="1.4"/><text x="700.2" y="344.9" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Hybrid vector seed plus graph expansion</text>
+<circle cx="862.2" cy="293.4" r="16.8" fill="#facc15" fill-opacity="0.82" stroke="#e5eefb" stroke-width="1.4"/><text x="885.9" y="298.4" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Source-backed evolving answer criterion</text>
+<circle cx="931.4" cy="770.0" r="17.0" fill="#a78bfa" fill-opacity="0.82" stroke="#e5eefb" stroke-width="1.4"/><text x="955.4" y="775.0" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Bleeding-edge message passing artifact</text>
+<circle cx="418.6" cy="268.6" r="17.8" fill="#fbbf24" fill-opacity="0.82" stroke="#e5eefb" stroke-width="1.4"/><text x="443.4" y="273.6" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Relational graph transformer stack</text>
+<circle cx="90.0" cy="583.9" r="18.5" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="115.5" y="588.9" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Scientific claims should be hyperedges</text>
+<circle cx="969.4" cy="555.7" r="20.1" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="996.5" y="560.7" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Presentation brief</text>
+<circle cx="397.4" cy="421.2" r="21.6" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="425.9" y="426.2" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Concept-only frameworks are useful but incomplete</text>
+<circle cx="193.3" cy="393.6" r="22.0" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="222.3" y="398.6" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Contradictions should remain explicit</text>
+<circle cx="481.7" cy="599.7" r="22.8" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="511.5" y="604.7" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">RAG alone is insufficient</text>
+<circle cx="348.4" cy="670.0" r="22.8" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="378.2" y="675.0" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Use a dynamic multimodal scientific memory graph</text>
+<circle cx="574.9" cy="693.7" r="27.4" fill="#67e8f9" fill-opacity="0.82" stroke="#f59e0b" stroke-width="4" filter="url(#glow)"/><text x="609.2" y="698.7" fill="#cbd5e1" font-family="Inter,Arial" font-size="13">Living idea memory graph</text>
+</svg>

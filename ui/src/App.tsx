@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FilterPanel } from "./components/FilterPanel";
 import { GraphScene } from "./components/GraphScene";
 import { NodeDetailPanel } from "./components/NodeDetailPanel";
@@ -17,13 +17,35 @@ const demoData: GraphData = {
 };
 
 export function App() {
-  const data = window.NOEMA_GRAPH_DATA ?? demoData;
+  const [data, setData] = useState<GraphData>(window.NOEMA_GRAPH_DATA ?? demoData);
   const labels = useMemo(() => [...new Set(data.nodes.map((n) => n.label))].sort(), [data]);
   const edgeTypes = useMemo(() => [...new Set(data.edges.map((e) => e.type))].sort(), [data]);
   const [enabledLabels, setEnabledLabels] = useState(() => new Set(labels));
   const [enabledEdgeTypes, setEnabledEdgeTypes] = useState(() => new Set(edgeTypes));
   const [selected, setSelected] = useState<GraphNode | null>(null);
   const [showLabels, setShowLabels] = useState(true);
+
+  useEffect(() => {
+    if (window.NOEMA_GRAPH_DATA) return;
+    let cancelled = false;
+    fetch("/noema-data.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (!cancelled && payload) setData(payload as GraphData);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    setEnabledLabels(new Set(labels));
+  }, [labels]);
+
+  useEffect(() => {
+    setEnabledEdgeTypes(new Set(edgeTypes));
+  }, [edgeTypes]);
 
   const filtered = useMemo<GraphData>(() => {
     const nodes = data.nodes.filter((n) => enabledLabels.has(n.label));
