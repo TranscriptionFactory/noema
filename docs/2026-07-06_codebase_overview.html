@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noema — codebase overview &amp; goal architecture</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a2e;
+    --panel-2: #182238;
+    --line: #26334f;
+    --text: #dbe4f5;
+    --muted: #8ea0bf;
+    --accent: #67e8f9;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --hot: #a78bfa;
+    font-size: 15px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 700px at 70% -10%, #1a2440 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+    padding: 0.8rem 1.6rem;
+    background: rgba(11, 16, 32, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 1.1rem; margin: 0; font-weight: 650; letter-spacing: 0.02em; }
+  header h1 span { color: var(--accent); }
+  .tabs { display: flex; gap: 0.5rem; }
+  .tab {
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    padding: 0.4rem 1rem; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: 0.9rem;
+  }
+  .tab.active { background: var(--accent); color: #06222b; border-color: var(--accent); font-weight: 650; }
+  .tab:hover:not(.active) { color: var(--text); border-color: var(--accent); }
+  .crumb { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+  main { max-width: 1280px; margin: 0 auto; padding: 1.4rem 1.6rem 4rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
+  h2 .tag { font-size: 0.7rem; color: var(--muted); font-weight: 400; margin-left: 0.6rem; }
+  p.lead { color: var(--muted); max-width: 70ch; margin-top: 0.2rem; }
+  .diagram-wrap {
+    display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .diagram-wrap { grid-template-columns: 1fr; } }
+  .diagram {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 0.6rem;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .detail {
+    position: sticky; top: 4.2rem;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 1rem 1.1rem; min-height: 220px; font-size: 0.88rem;
+  }
+  .detail h3 { margin: 0 0 0.2rem; font-size: 0.98rem; color: var(--accent); }
+  .detail .file { color: var(--muted); font-size: 0.78rem; margin-bottom: 0.6rem; }
+  .detail ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--text); }
+  .detail li { margin: 0.25rem 0; }
+  .detail .status-line { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px dashed var(--line); color: var(--muted); }
+  .hint { color: var(--muted); font-size: 0.78rem; margin: 0.4rem 0 0; }
+  code, pre {
+    font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.84em;
+  }
+  code { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 0.05rem 0.3rem; }
+  pre {
+    background: #0d1425; border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.9rem 1rem; overflow-x: auto; color: #c8d6ee;
+  }
+  pre code { background: none; border: none; padding: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0.8rem 0.95rem; font-size: 0.86rem;
+  }
+  .card h4 { margin: 0 0 0.25rem; font-size: 0.9rem; }
+  .card h4 code { color: var(--accent); background: none; border: none; padding: 0; }
+  .card .loc { float: right; color: var(--muted); font-size: 0.72rem; }
+  .card p { margin: 0.25rem 0 0; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin-top: 0.6rem; }
+  th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .pill { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 650; }
+  .pill.good { background: rgba(52,211,153,.15); color: var(--good); border: 1px solid rgba(52,211,153,.4); }
+  .pill.warn { background: rgba(251,191,36,.12); color: var(--warn); border: 1px solid rgba(251,191,36,.4); }
+  .pill.bad  { background: rgba(248,113,113,.12); color: var(--bad); border: 1px solid rgba(248,113,113,.4); }
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.5rem 0 0.8rem; font-size: 0.8rem; color: var(--muted); }
+  .legend .pill { margin-right: 0.3rem; }
+  /* SVG node styling */
+  .dnode { cursor: pointer; }
+  .dnode rect.box { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; rx: 8; transition: stroke .15s, fill .15s; }
+  .dnode:hover rect.box { stroke: var(--accent); }
+  .dnode.selected rect.box { stroke: var(--accent); stroke-width: 2; fill: #1b2b45; }
+  .dnode text { fill: var(--text); font-size: 13px; font-weight: 600; pointer-events: none; }
+  .dnode text.sub { fill: var(--muted); font-weight: 400; font-size: 10.5px; }
+  .chip { fill: #0d1425; stroke: var(--line); rx: 6; }
+  .chip-t { fill: var(--muted); font-size: 10px; pointer-events: none; }
+  .chip.on { stroke: var(--accent); }
+  .chip-t.on { fill: var(--accent); font-weight: 700; }
+  .flow { stroke: #3d517a; stroke-width: 1.6; fill: none; marker-end: url(#arr); }
+  .flow.hot { stroke: var(--hot); }
+  .flow-label { fill: var(--muted); font-size: 9.5px; }
+  .sect-label { fill: var(--muted); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+  .status-dot { r: 5; }
+  .status-dot.good { fill: var(--good); }
+  .status-dot.warn { fill: var(--warn); }
+  .status-dot.bad { fill: var(--bad); }
+  /* operator playground */
+  .op-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.6rem 0; }
+  .op-btn {
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: 0.84rem; padding: 0.3rem 0.9rem; border-radius: 8px; cursor: pointer;
+  }
+  .op-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.6rem; margin-top: 0.6rem; }
+  .term {
+    border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem;
+    background: var(--panel); font-size: 0.8rem; color: var(--muted); opacity: 0.35;
+    transition: opacity .2s, border-color .2s;
+  }
+  .term.on { opacity: 1; border-color: var(--accent); }
+  .term b { color: var(--text); display: block; margin-bottom: 0.15rem; font-size: 0.84rem; }
+  .term .math { color: var(--accent); font-family: ui-monospace, monospace; font-size: 0.75rem; }
+  .answer-box { border-left: 3px solid var(--accent); }
+  footer { color: var(--muted); font-size: 0.75rem; text-align: center; padding: 1rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>noema</span> — living idea memory graph</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="current" role="tab">Current implementation</button>
+    <button class="tab" data-view="goal" role="tab">Goal state</button>
+  </nav>
+  <span class="crumb">branch <code>feat/graph-ui-layout3d</code> · generated 2026-07-06</span>
+</header>
+
+<main>
+
+<!-- ================================ CURRENT VIEW ================================ -->
+<section class="view active" id="view-current">
+
+  <p class="lead">
+    What exists in the repo today: a dependency-free Python prototype of a typed, temporal,
+    provenance-bearing memory graph with heuristic message-passing operators, hybrid
+    vector + graph retrieval, four visualization backends, and an optional React&nbsp;Three.js 3D UI.
+    Click any block in the diagram for details.
+  </p>
+
+  <h2>Concept diagram <span class="tag">data flow through the prototype</span></h2>
+  <div class="diagram-wrap">
+    <div class="diagram">
+      <svg viewBox="0 0 1180 640" aria-label="Current implementation concept diagram">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#3d517a"/>
+          </marker>
+        </defs>
+
+        <text class="sect-label" x="20" y="28">Entry &amp; ingestion</text>
+        <text class="sect-label" x="270" y="28">Graph core</text>
+        <text class="sect-label" x="600" y="28">Retrieval</text>
+        <text class="sect-label" x="905" y="28">Rendering &amp; outputs</text>
+
+        <!-- flows (drawn first, under nodes) -->
+        <path class="flow" d="M190 105 C 230 105, 230 160, 258 175"/>
+        <path class="flow" d="M105 150 L105 218"/>
+        <path class="flow" d="M105 300 C 105 330, 200 260, 258 240"/>
+        <path class="flow" d="M105 388 L105 428"/>
+        <path class="flow" d="M190 470 C 225 470, 230 300, 258 265"/>
+        <path class="flow" d="M390 385 L390 425"/>
+        <path class="flow" d="M420 425 L420 385"/>
+        <path class="flow" d="M525 220 L583 220"/>
+        <path class="flow hot" d="M715 315 C 715 345, 680 355, 645 358"/>
+        <path class="flow" d="M525 330 C 555 360, 560 400, 583 410"/>
+        <path class="flow" d="M845 410 C 870 410, 875 405, 898 400"/>
+        <path class="flow" d="M1020 445 L1020 478"/>
+        <path class="flow" d="M845 445 C 880 430, 890 260, 905 235"/>
+        <text class="flow-label" x="536" y="210">query()</text>
+        <text class="flow-label" x="655" y="345">highlights</text>
+        <text class="flow-label" x="352" y="412">propagate</text>
+        <text class="flow-label" x="428" y="412">update</text>
+
+        <!-- CLI -->
+        <g class="dnode" data-detail="cli">
+          <rect class="box" x="20" y="40" width="170" height="110" rx="8"/>
+          <text x="34" y="64">cli.py</text>
+          <text class="sub" x="34" y="80">python -m noema</text>
+          <rect class="chip" x="32" y="90" width="60" height="20"/><text class="chip-t" x="44" y="104">demo</text>
+          <rect class="chip" x="98" y="90" width="64" height="20"/><text class="chip-t" x="108" y="104">ingest</text>
+          <rect class="chip" x="32" y="116" width="60" height="20"/><text class="chip-t" x="44" y="130">query</text>
+          <rect class="chip" x="98" y="116" width="76" height="20"/><text class="chip-t" x="106" y="130">visualize</text>
+        </g>
+
+        <!-- demo seed -->
+        <g class="dnode" data-detail="demo">
+          <rect class="box" x="20" y="218" width="170" height="82" rx="8"/>
+          <text x="34" y="242">demo.py</text>
+          <text class="sub" x="34" y="260">build_demo_graph()</text>
+          <text class="sub" x="34" y="276">11 nodes · 12 edges</text>
+          <text class="sub" x="34" y="290">2 claim hyperedges</text>
+        </g>
+
+        <!-- ingest -->
+        <g class="dnode" data-detail="ingest">
+          <rect class="box" x="20" y="318" width="170" height="70" rx="8"/>
+          <text x="34" y="342">ingest_text()</text>
+          <text class="sub" x="34" y="360">text notes → typed</text>
+          <text class="sub" x="34" y="374">Claim/Concept nodes</text>
+        </g>
+
+        <!-- embeddings -->
+        <g class="dnode" data-detail="embedding">
+          <rect class="box" x="20" y="428" width="170" height="84" rx="8"/>
+          <text x="34" y="452">embedding.py</text>
+          <text class="sub" x="34" y="470">blake2b hashing vec</text>
+          <text class="sub" x="34" y="484">dim 96 · deterministic</text>
+          <text class="sub" x="34" y="498">toy — swap for real</text>
+        </g>
+
+        <!-- MemoryGraph core -->
+        <g class="dnode" data-detail="model">
+          <rect class="box" x="258" y="40" width="267" height="345" rx="8"/>
+          <text x="274" y="66">model.py — MemoryGraph</text>
+          <text class="sub" x="274" y="84">typed · temporal · provenance-bearing</text>
+          <rect class="chip" x="274" y="98" width="110" height="22"/><text class="chip-t" x="284" y="113">Node ×13 types</text>
+          <rect class="chip" x="392" y="98" width="116" height="22"/><text class="chip-t" x="402" y="113">Edge ×12 types</text>
+          <rect class="chip" x="274" y="126" width="110" height="22"/><text class="chip-t" x="284" y="141">Hyperedge</text>
+          <rect class="chip" x="392" y="126" width="116" height="22"/><text class="chip-t" x="402" y="141">checkpoints</text>
+          <text class="sub" x="274" y="170">node state: activation · tension · recency</text>
+          <text class="sub" x="274" y="188">RELATION_WEIGHT: supports .9, has_evidence .95,</text>
+          <text class="sub" x="274" y="202">contradicts −.8, supersedes .75 …</text>
+          <text class="sub" x="274" y="228">save()/load() → JSON on disk</text>
+          <text class="sub" x="274" y="246">rank(): cosine ×.75 + confidence ×.25</text>
+          <line x1="274" y1="264" x2="508" y2="264" stroke="#26334f"/>
+          <text x="274" y="288">contradiction-aware</text>
+          <text class="sub" x="274" y="306">contradicts edges preserved as structure;</text>
+          <text class="sub" x="274" y="320">negative weights raise node tension,</text>
+          <text class="sub" x="274" y="334">tension damps activation (sheaf term)</text>
+        </g>
+
+        <!-- operator layer -->
+        <g class="dnode" data-detail="operators">
+          <rect class="box" x="258" y="425" width="267" height="130" rx="8"/>
+          <text x="274" y="450">propagate() — operator layer</text>
+          <text class="sub" x="274" y="467">heuristic message passing, N steps</text>
+          <rect class="chip" x="274" y="478" width="56" height="20"/><text class="chip-t" x="284" y="492">local</text>
+          <rect class="chip" x="336" y="478" width="60" height="20"/><text class="chip-t" x="346" y="492">global</text>
+          <rect class="chip" x="402" y="478" width="56" height="20"/><text class="chip-t" x="412" y="492">hyper</text>
+          <rect class="chip" x="274" y="504" width="56" height="20"/><text class="chip-t" x="284" y="518">sheaf</text>
+          <rect class="chip" x="336" y="504" width="60" height="20"/><text class="chip-t" x="350" y="518">ssm</text>
+          <rect class="chip" x="402" y="504" width="66" height="20"/><text class="chip-t" x="410" y="518">hybrid</text>
+        </g>
+
+        <!-- query pipeline -->
+        <g class="dnode" data-detail="query">
+          <rect class="box" x="583" y="40" width="260" height="275" rx="8"/>
+          <text x="599" y="66">query pipeline</text>
+          <text class="sub" x="599" y="84">hybrid vector seed + graph expansion</text>
+          <rect class="chip" x="599" y="98" width="228" height="24"/><text class="chip-t" x="609" y="114">1 · rank() — embed query, cosine top-k</text>
+          <rect class="chip" x="599" y="130" width="228" height="24"/><text class="chip-t" x="609" y="146">2 · _expand_paths() — BFS ≤2 hops</text>
+          <rect class="chip" x="599" y="162" width="228" height="24"/><text class="chip-t" x="609" y="178">3 · _conflicts_for() — contradicts edges</text>
+          <rect class="chip" x="599" y="194" width="228" height="24"/><text class="chip-t" x="609" y="210">4 · _synthesize_answer() — template</text>
+          <text x="599" y="248">→ QueryResult</text>
+          <text class="sub" x="599" y="266">answer · seed_nodes · evidence_paths</text>
+          <text class="sub" x="599" y="280">· conflicts · operator</text>
+        </g>
+
+        <!-- visualize -->
+        <g class="dnode" data-detail="visualize">
+          <rect class="box" x="583" y="360" width="260" height="100" rx="8"/>
+          <text x="599" y="384">visualize.py</text>
+          <rect class="chip" x="599" y="396" width="52" height="20"/><text class="chip-t" x="611" y="410">json</text>
+          <rect class="chip" x="657" y="396" width="48" height="20"/><text class="chip-t" x="669" y="410">dot</text>
+          <rect class="chip" x="711" y="396" width="52" height="20"/><text class="chip-t" x="721" y="410">html</text>
+          <rect class="chip" x="769" y="396" width="62" height="20"/><text class="chip-t" x="777" y="410">html3d</text>
+          <text class="sub" x="599" y="444">query highlights → hot nodes/edges</text>
+        </g>
+
+        <!-- layout3d -->
+        <g class="dnode" data-detail="layout3d">
+          <rect class="box" x="898" y="360" width="252" height="85" rx="8"/>
+          <text x="914" y="384">layout3d.py</text>
+          <text class="sub" x="914" y="402">force-directed 3D · seeded FNV-1a</text>
+          <text class="sub" x="914" y="416">type clusters · size/color/status</text>
+          <text class="sub" x="914" y="430">{nodes, edges, hyperedges} JSON</text>
+        </g>
+
+        <!-- React UI -->
+        <g class="dnode" data-detail="ui">
+          <rect class="box" x="898" y="478" width="252" height="85" rx="8"/>
+          <text x="914" y="502">ui/ — React Three.js</text>
+          <text class="sub" x="914" y="520">GraphScene · NodeCloud · EdgeLines</text>
+          <text class="sub" x="914" y="534">FilterPanel · NodeDetailPanel</text>
+          <text class="sub" x="914" y="548">reads window.NOEMA_GRAPH_DATA</text>
+        </g>
+
+        <!-- outputs -->
+        <g class="dnode" data-detail="outputs">
+          <rect class="box" x="905" y="40" width="245" height="195" rx="8"/>
+          <text x="921" y="64">artifacts on disk</text>
+          <rect class="chip" x="921" y="76" width="212" height="22"/><text class="chip-t" x="931" y="91">noema_demo.html (2D)</text>
+          <rect class="chip" x="921" y="104" width="212" height="22"/><text class="chip-t" x="931" y="119">noema_graph_ui.html (3D)</text>
+          <rect class="chip" x="921" y="132" width="212" height="22"/><text class="chip-t" x="931" y="147">memory.json (saved graph)</text>
+          <rect class="chip" x="921" y="160" width="212" height="22"/><text class="chip-t" x="931" y="175">memory.dot (Graphviz)</text>
+          <text class="sub" x="921" y="204">+ synthesized answer with</text>
+          <text class="sub" x="921" y="218">evidence paths on stdout</text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="detail" id="detail-current">
+      <h3>Explore the pipeline</h3>
+      <div class="file">click a block on the left</div>
+      <p style="color:var(--muted); margin:0">
+        Every block is a real module or function in the repo. The purple arrow marks how a
+        <code>QueryResult</code> feeds highlight state (hot nodes / evidence paths / conflicts)
+        into the renderers.
+      </p>
+    </aside>
+  </div>
+
+  <h2>Operator playground <span class="tag">which message terms fire per operator — mirrors <code>MemoryGraph.propagate()</code></span></h2>
+  <div class="op-row" id="op-row">
+    <button class="op-btn active" data-op="hybrid">hybrid</button>
+    <button class="op-btn" data-op="local">local</button>
+    <button class="op-btn" data-op="global">global</button>
+    <button class="op-btn" data-op="hyper">hyper</button>
+    <button class="op-btn" data-op="sheaf">sheaf</button>
+    <button class="op-btn" data-op="ssm">ssm</button>
+  </div>
+  <div class="terms">
+    <div class="term" data-term="local">
+      <b>Local relational messages</b>
+      <span class="math">w = RELATION_WEIGHT[type] · weight · conf</span>
+      Typed neighbors blend in; positive edges add activation, <code>contradicts</code> adds tension.
+    </div>
+    <div class="term" data-term="global">
+      <b>Sparse global attention</b>
+      <span class="math">top-3 cosine peers · 0.35 sim</span>
+      Distant-but-similar nodes interact without multi-hop paths.
+    </div>
+    <div class="term" data-term="hyper">
+      <b>Hyperedge claim messages</b>
+      <span class="math">0.45 · conf / |peers|</span>
+      N-ary claim members (method, dataset, caveat, evidence…) exchange messages.
+    </div>
+    <div class="term" data-term="ssm">
+      <b>Temporal / SSM state</b>
+      <span class="math">a′ = 0.82·a + 0.18·recency</span>
+      Recency-decayed activation, a stand-in for a state-space memory update.
+    </div>
+    <div class="term" data-term="sheaf">
+      <b>Sheaf tension damping</b>
+      <span class="math">a′ = max(0, a − 0.08·tension)</span>
+      Disagreement is kept structured — contradiction lowers activation instead of averaging away.
+    </div>
+  </div>
+
+  <h2>Module map <span class="tag">1,225 lines Python · ~370 lines TSX · 5 smoke tests</span></h2>
+  <div class="cards">
+    <div class="card"><h4><code>noema/model.py</code><span class="loc">346 L</span></h4>
+      <p>Core: <code>Node</code>/<code>Edge</code>/<code>Hyperedge</code> dataclasses, <code>MemoryGraph</code> with rank/query/propagate/save/load, <code>ingest_text()</code> heuristics.</p></div>
+    <div class="card"><h4><code>noema/layout3d.py</code><span class="loc">272 L</span></h4>
+      <p>Deterministic seeded force-directed 3D layout (ported from codebase-memory-mcp's <code>layout3d.c</code>); node sizing, coloring, evidence/tension status.</p></div>
+    <div class="card"><h4><code>noema/visualize.py</code><span class="loc">209 L</span></h4>
+      <p>Four backends: JSON, Graphviz DOT, self-contained 2D HTML, and 3D HTML that inlines the built UI bundle + layout data.</p></div>
+    <div class="card"><h4><code>noema/demo.py</code><span class="loc">150 L</span></h4>
+      <p>Seed graph mirroring <code>docs/</code>: 11 nodes, 12 edges (incl. one <code>contradicts</code>), 2 claim hyperedges, all with provenance paths + line ranges.</p></div>
+    <div class="card"><h4><code>noema/cli.py</code><span class="loc">137 L</span></h4>
+      <p><code>demo</code> · <code>ingest</code> · <code>query</code> · <code>visualize</code> subcommands; operator/steps/limit flags; <code>--open</code> browser launch.</p></div>
+    <div class="card"><h4><code>noema/embedding.py</code><span class="loc">90 L</span></h4>
+      <p>Toy hashing-vectorizer embeddings (blake2b, dim 96) + <code>cosine</code> + weighted <code>blend</code>. Deliberately swappable behind <code>embed_text</code>.</p></div>
+    <div class="card"><h4><code>ui/src/</code><span class="loc">~370 L TSX</span></h4>
+      <p>Vite + React Three.js viewer: instanced node cloud, edge lines, type/edge filters, detail panel with neighbor navigation.</p></div>
+    <div class="card"><h4><code>tests/test_smoke.py</code><span class="loc">56 L</span></h4>
+      <p>Smoke coverage: demo graph shape, propagate state updates, query evidence/conflicts, save/load round-trip, CLI render.</p></div>
+  </div>
+
+  <h2>Actual outputs <span class="tag">captured from this working tree, 2026-07-06</span></h2>
+  <p class="lead">Command: <code>python -m noema demo --operator hybrid --steps 2</code></p>
+  <pre class="answer-box"><code>For query 'How should a living scientific idea be represented and updated?',
+strongest memory seeds are: Contradictions should remain explicit (Claim, score=0.45);
+Scientific claims should be hyperedges (Claim, score=0.43);
+Presentation brief (Paper, score=0.42).
+Evidence paths:
+  Presentation brief -> Use a dynamic multimodal scientific memory graph [supports, 0.86]
+  | Presentation brief -> RAG alone is insufficient [supports, 0.81]
+  | RAG alone is insufficient -> Presentation brief [supports, 0.81].
+Conflicting evidence is preserved via:
+  Concept-only frameworks are useful but incomplete contradicts Living idea memory graph.</code></pre>
+  <table>
+    <tr><th>Output</th><th>What it shows</th></tr>
+    <tr><td><code>pytest tests/ -q</code></td><td><span class="pill good">5 passed</span> in 0.03s</td></tr>
+    <tr><td>demo graph JSON</td><td>11 nodes · 12 edges · 2 hyperedges · dim 96 embeddings · version checkpoints</td></tr>
+    <tr><td><code>noema_demo.html</code></td><td>Self-contained 2D SVG view with query highlights</td></tr>
+    <tr><td><code>noema_graph_ui.html</code></td><td>3D Three.js view — <code>layout3d</code> positions inlined as <code>window.NOEMA_GRAPH_DATA</code></td></tr>
+    <tr><td><code>docs/*.html</code></td><td>5 interactive research/teaching artifacts (brief, architecture, LightRAG runner-up, operator math, latent-space guide)</td></tr>
+  </table>
+  <p class="hint">Note the query behavior worth flagging: the answer surfaces the demo's one <code>contradicts</code> edge instead of hiding it — the design's core bet, working end-to-end at toy scale.</p>
+</section>
+
+<!-- ================================ GOAL VIEW ================================ -->
+<section class="view" id="view-goal">
+
+  <p class="lead">
+    The target from <code>docs/presentation_brief_living_idea_memory_graph.md</code>: a
+    <b>Dynamic Multimodal Scientific Memory Graph</b> — ten cooperating components around a
+    living idea state. Each block below is badged with how far the current prototype gets.
+    Click for the goal spec and today's coverage.
+  </p>
+  <div class="legend">
+    <span><span class="pill good">prototyped</span> works end-to-end (toy scale ok)</span>
+    <span><span class="pill warn">partial / toy</span> stand-in exists, real version pending</span>
+    <span><span class="pill bad">missing</span> designed, not yet built</span>
+  </div>
+
+  <h2>Goal architecture <span class="tag">LivingIdeaMemory := ten components + three loops</span></h2>
+  <div class="diagram-wrap">
+    <div class="diagram">
+      <svg viewBox="0 0 1180 560" aria-label="Goal architecture diagram">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#3d517a"/>
+          </marker>
+        </defs>
+
+        <text class="sect-label" x="30" y="30">Stores</text>
+        <text class="sect-label" x="30" y="200">Layers</text>
+        <text class="sect-label" x="30" y="392">Loops</text>
+
+        <!-- loop cycle arrows -->
+        <path class="flow" style="marker-end:url(#arr2)" d="M400 462 L438 462"/>
+        <path class="flow" style="marker-end:url(#arr2)" d="M790 462 L828 462"/>
+        <path class="flow" style="marker-end:url(#arr2)" d="M1000 415 C 1000 330, 900 250, 830 250"/>
+        <path class="flow" style="marker-end:url(#arr2)" d="M225 415 C 225 350, 225 180, 225 128"/>
+        <path class="flow" style="marker-end:url(#arr2)" d="M615 415 C 615 380, 615 360, 615 300"/>
+        <text class="flow-label" x="140" y="380">writes stores</text>
+        <text class="flow-label" x="623" y="368">gates updates</text>
+        <text class="flow-label" x="905" y="300">reads all layers</text>
+
+        <!-- Stores row -->
+        <g class="dnode" data-detail="g-graph">
+          <rect class="box" x="30" y="42" width="356" height="118" rx="8"/>
+          <circle class="status-dot warn" cx="368" cy="60"/>
+          <text x="46" y="68">graph_store</text>
+          <text class="sub" x="46" y="88">typed KG / hypergraph of entities, claims,</text>
+          <text class="sub" x="46" y="102">methods, artifacts, evidence</text>
+          <text class="sub" x="46" y="126">today: in-memory dicts + JSON file;</text>
+          <text class="sub" x="46" y="140">schema is already the goal schema</text>
+        </g>
+        <g class="dnode" data-detail="g-vector">
+          <rect class="box" x="412" y="42" width="356" height="118" rx="8"/>
+          <circle class="status-dot warn" cx="750" cy="60"/>
+          <text x="428" y="68">vector_store</text>
+          <text class="sub" x="428" y="88">text, page-image, figure, table, slide,</text>
+          <text class="sub" x="428" y="102">note and concept embeddings</text>
+          <text class="sub" x="428" y="126">today: toy hashing vectors, text-only,</text>
+          <text class="sub" x="428" y="140">brute-force cosine — no ANN index</text>
+        </g>
+        <g class="dnode" data-detail="g-document">
+          <rect class="box" x="794" y="42" width="356" height="118" rx="8"/>
+          <circle class="status-dot bad" cx="1132" cy="60"/>
+          <text x="810" y="68">document_store</text>
+          <text class="sub" x="810" y="88">raw artifacts + parsed spans,</text>
+          <text class="sub" x="810" y="102">pages, regions</text>
+          <text class="sub" x="810" y="126">today: missing — only summary strings</text>
+          <text class="sub" x="810" y="140">and provenance path pointers</text>
+        </g>
+
+        <!-- Layers row -->
+        <g class="dnode" data-detail="g-temporal">
+          <rect class="box" x="30" y="212" width="266" height="118" rx="8"/>
+          <circle class="status-dot warn" cx="278" cy="230"/>
+          <text x="46" y="238">temporal_layer</text>
+          <text class="sub" x="46" y="258">timestamps, versions,</text>
+          <text class="sub" x="46" y="272">supersedes / belief revision</text>
+          <text class="sub" x="46" y="296">today: created_at, checkpoints;</text>
+          <text class="sub" x="46" y="310">no “what did we believe when?”</text>
+        </g>
+        <g class="dnode" data-detail="g-provenance">
+          <rect class="box" x="318" y="212" width="266" height="118" rx="8"/>
+          <circle class="status-dot good" cx="566" cy="230"/>
+          <text x="334" y="238">provenance_layer</text>
+          <text class="sub" x="334" y="258">source, page, figure, paragraph,</text>
+          <text class="sub" x="334" y="272">user, extraction method</text>
+          <text class="sub" x="334" y="296">today: provenance dicts with</text>
+          <text class="sub" x="334" y="310">path + line ranges, end-to-end</text>
+        </g>
+        <g class="dnode" data-detail="g-operator">
+          <rect class="box" x="606" y="212" width="266" height="118" rx="8"/>
+          <circle class="status-dot warn" cx="854" cy="230"/>
+          <text x="622" y="238">operator_layer</text>
+          <text class="sub" x="622" y="258">graph / hypergraph / sheaf /</text>
+          <text class="sub" x="622" y="272">transformer / SSM message passing</text>
+          <text class="sub" x="622" y="296">today: hand-tuned heuristics that</text>
+          <text class="sub" x="622" y="310">mimic each family; nothing learned</text>
+        </g>
+        <g class="dnode" data-detail="g-concept">
+          <rect class="box" x="894" y="212" width="256" height="118" rx="8"/>
+          <circle class="status-dot bad" cx="1132" cy="230"/>
+          <text x="910" y="238">concept_layer</text>
+          <text class="sub" x="910" y="258">SAEs / CAVs / CBMs / VLM</text>
+          <text class="sub" x="910" y="272">concept labels (optional)</text>
+          <text class="sub" x="910" y="296">today: missing — reviewed in</text>
+          <text class="sub" x="910" y="310">docs, not implemented</text>
+        </g>
+
+        <!-- Loops row -->
+        <g class="dnode" data-detail="g-update">
+          <rect class="box" x="30" y="404" width="370" height="118" rx="8"/>
+          <circle class="status-dot warn" cx="382" cy="422"/>
+          <text x="46" y="430">update_loop</text>
+          <text class="sub" x="46" y="450">ingest → extract → link → embed →</text>
+          <text class="sub" x="46" y="464">validate → version → index</text>
+          <text class="sub" x="46" y="488">today: text-only heuristic ingest;</text>
+          <text class="sub" x="46" y="502">no PDFs, figures, slides, no validate stage</text>
+        </g>
+        <g class="dnode" data-detail="g-validation">
+          <rect class="box" x="444" y="404" width="340" height="118" rx="8"/>
+          <circle class="status-dot warn" cx="766" cy="422"/>
+          <text x="460" y="430">validation_loop</text>
+          <text class="sub" x="460" y="450">contradiction checks, confidence scoring,</text>
+          <text class="sub" x="460" y="464">causal / experimental checks</text>
+          <text class="sub" x="460" y="488">today: contradicts edges + tension state;</text>
+          <text class="sub" x="460" y="502">no source-quality confidence recompute</text>
+        </g>
+        <g class="dnode" data-detail="g-retrieval">
+          <rect class="box" x="828" y="404" width="322" height="118" rx="8"/>
+          <circle class="status-dot good" cx="1132" cy="422"/>
+          <text x="844" y="430">retrieval_loop</text>
+          <text class="sub" x="844" y="450">hybrid semantic + graph + temporal</text>
+          <text class="sub" x="844" y="464">retrieval → answer with evidence</text>
+          <text class="sub" x="844" y="488">today: vector seed → 2-hop expansion →</text>
+          <text class="sub" x="844" y="502">evidence paths + preserved conflicts</text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="detail" id="detail-goal">
+      <h3>Explore the target</h3>
+      <div class="file">click a component on the left</div>
+      <p style="color:var(--muted); margin:0">
+        Colored dots: <span style="color:var(--good)">●</span> prototyped ·
+        <span style="color:var(--warn)">●</span> partial/toy ·
+        <span style="color:var(--bad)">●</span> missing.
+        The prototype's biggest structural win: the <b>data model already matches the goal
+        schema</b> (13 node types, 12 edge types, claim hyperedges), so filling components in
+        does not require re-modeling.
+      </p>
+    </aside>
+  </div>
+
+  <h2>Roadmap <span class="tag">phases from the brief, annotated with current status</span></h2>
+  <table>
+    <tr><th style="width:9rem">Phase</th><th>Goal</th><th style="width:10rem">Status</th></tr>
+    <tr>
+      <td><b>1</b> · non-parametric living memory</td>
+      <td>Ingest PDFs/papers/slides/notes/images; typed nodes+edges; dense embeddings; raw artifacts preserved; hybrid query with evidence paths and uncertainty.</td>
+      <td><span class="pill warn">mostly built</span><br><small>text-only, toy embeddings</small></td>
+    </tr>
+    <tr>
+      <td><b>2</b> · richer update semantics</td>
+      <td>Temporal version transactions; explicit contradictions; confidence recomputation from source quality/recency/evidence count; claim hyperedges; concept drift tracking.</td>
+      <td><span class="pill warn">partial</span><br><small>contradictions + hyperedges done; versioned queries, drift &amp; confidence recompute pending</small></td>
+    </tr>
+    <tr>
+      <td><b>3</b> · learned operator layer</td>
+      <td>Trained relational message passing, sparse global attention, hypergraph operators, sheaf maps; evaluate drift, over-squashing, citation faithfulness, update stability.</td>
+      <td><span class="pill bad">not started</span><br><small>heuristic stand-ins only</small></td>
+    </tr>
+  </table>
+
+  <h2>Gap analysis <span class="tag">shortest path from prototype to goal</span></h2>
+  <table>
+    <tr><th>Component today</th><th>Goal replacement</th><th>Why it matters</th></tr>
+    <tr>
+      <td>blake2b hashing embeddings (dim 96)</td>
+      <td>Production text + multimodal encoder behind the same <code>embed_text</code> API</td>
+      <td>Seed ranking quality bounds everything downstream; API boundary already exists</td>
+    </tr>
+    <tr>
+      <td>text-only <code>ingest_text()</code> keyword heuristics</td>
+      <td>Multimodal ingestion (PDF/figure/slide/table à la RAG-Anything, ColPali) + LLM extraction of claims/relations</td>
+      <td>“Multimodal” is in the architecture's name; currently the biggest missing surface</td>
+    </tr>
+    <tr>
+      <td>in-memory dicts + JSON file</td>
+      <td>Graph DB + ANN vector index + document store</td>
+      <td>O(N²) global-peer scan and brute-force cosine won't survive a real corpus</td>
+    </tr>
+    <tr>
+      <td>hand-tuned <code>propagate()</code> weights</td>
+      <td>Learned Relational Graph Transformer + hyperedge operators + temporal state + optional sheaf diffusion</td>
+      <td>The brief's recommended mathematical stack; heuristics validate the interfaces</td>
+    </tr>
+    <tr>
+      <td>template-string <code>_synthesize_answer()</code></td>
+      <td>LLM synthesis grounded in retrieved evidence paths with citations</td>
+      <td>Answers should read as prose while keeping the evidence-path audit trail</td>
+    </tr>
+    <tr>
+      <td>5 smoke tests</td>
+      <td>9-axis evaluation checklist (recall, citation faithfulness, update behavior, contradiction handling, temporal reasoning, drift…)</td>
+      <td>“Does new evidence change answers appropriately?” is the product's success criterion</td>
+    </tr>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  noema · generated from the working tree at <code>feat/graph-ui-layout3d</code> · sources:
+  <code>noema/*.py</code>, <code>ui/src/</code>, <code>docs/presentation_brief_living_idea_memory_graph.md</code>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- tab switching -------------------------------------------------------
+  var tabs = document.querySelectorAll(".tab");
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) { t.classList.remove("active"); });
+      tab.classList.add("active");
+      document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+      document.getElementById("view-" + tab.dataset.view).classList.add("active");
+      window.scrollTo({ top: 0 });
+    });
+  });
+
+  // ---- detail content ------------------------------------------------------
+  var DETAILS = {
+    cli: {
+      title: "cli.py — entry point",
+      file: "noema/cli.py · 137 lines",
+      body: "<ul><li><code>demo</code> — seeded graph, run query, optionally save/visualize</li>" +
+        "<li><code>ingest</code> — add text files to a graph JSON (<code>--from-demo</code> to seed)</li>" +
+        "<li><code>query</code> — load saved graph, propagate, answer</li>" +
+        "<li><code>visualize</code> — render saved graph (<code>--open</code> launches browser)</li>" +
+        "<li>Flags: <code>--operator</code> (6 choices), <code>--steps</code>, <code>--limit</code>, <code>--visualize</code>, <code>--output</code></li></ul>"
+    },
+    demo: {
+      title: "demo.py — seed graph from docs",
+      file: "noema/demo.py · 150 lines",
+      body: "<ul><li>11 nodes across Paper, Slide, Concept, Claim, Method, Evaluation types</li>" +
+        "<li>12 edges incl. one deliberate <code>contradicts</code> (concept-only caveat vs the memory-graph idea)</li>" +
+        "<li>2 <code>ClaimHyperedge</code>s binding claim + method + operator + caveat + evidence + evaluation</li>" +
+        "<li>Every node carries provenance: doc path + line ranges</li></ul>"
+    },
+    ingest: {
+      title: "ingest_text() — heuristic ingestion",
+      file: "noema/model.py:316 · ~30 lines",
+      body: "<ul><li>Whole file becomes a <code>UserNote</code> node (summary = first 500 chars)</li>" +
+        "<li>Each substantial line (≤20) becomes a <code>Claim</code> (if it contains should/supports/contradicts/improves/because) or <code>Concept</code> node</li>" +
+        "<li>Linked to the note via <code>has_evidence</code> edges; checkpoint recorded</li></ul>" +
+        "<div class='status-line'>Goal replaces this with multimodal + LLM extraction.</div>"
+    },
+    embedding: {
+      title: "embedding.py — toy encoder",
+      file: "noema/embedding.py · 90 lines",
+      body: "<ul><li><code>embed_text()</code>: hashing vectorizer — blake2b digest picks bucket + sign, dim 96, L2-normalized</li>" +
+        "<li><code>cosine()</code>, <code>blend()</code> (weighted normalized average) power ranking and message passing</li>" +
+        "<li>Deterministic, dependency-free, network-free by design</li></ul>" +
+        "<div class='status-line'>Explicit contract in the docstring: swap in a real encoder behind the same <code>embed_text</code> API.</div>"
+    },
+    model: {
+      title: "MemoryGraph — the core",
+      file: "noema/model.py · 346 lines",
+      body: "<ul><li>13 node types / 12 edge types from the brief's data model, plus hyperedges and version checkpoints</li>" +
+        "<li>Node state vector: <code>activation</code>, <code>tension</code>, <code>recency</code> — updated by propagate()</li>" +
+        "<li><code>RELATION_WEIGHT</code> table: has_evidence .95, supports .9, contradicts −.8, …, default .55</li>" +
+        "<li><code>rank()</code> = 0.75·cosine + 0.25·confidence; <code>save()/load()</code> round-trips full state to JSON</li></ul>"
+    },
+    operators: {
+      title: "propagate() — heuristic operator layer",
+      file: "noema/model.py:169 · ~55 lines",
+      body: "<ul><li>One function, six modes; <code>hybrid</code> composes all terms</li>" +
+        "<li>Each step: gather weighted messages → <code>blend()</code> into new embedding → update activation/tension → fold into confidence</li>" +
+        "<li>Contradiction raises tension; sheaf term converts tension into activation damping</li>" +
+        "<li>Ends with a <code>propagate</code> checkpoint in version history</li></ul>" +
+        "<div class='status-line'>Stand-in for the goal's learned Relational Graph Transformer stack — try the playground below the diagram.</div>"
+    },
+    query: {
+      title: "query() — hybrid retrieval",
+      file: "noema/model.py:155 · rank → expand → conflicts → synthesize",
+      body: "<ul><li><b>rank</b>: embed the query, cosine against all nodes, top-k seeds</li>" +
+        "<li><b>_expand_paths</b>: BFS from seeds ≤2 hops; path score = ∏ |relation weight|·conf·weight</li>" +
+        "<li><b>_conflicts_for</b>: collect <code>contradicts</code> edges touching any path node</li>" +
+        "<li><b>_synthesize_answer</b>: template string citing seeds, paths, and preserved conflicts</li></ul>"
+    },
+    visualize: {
+      title: "visualize.py — four renderers",
+      file: "noema/visualize.py · 209 lines",
+      body: "<ul><li><code>render_json</code> — full graph + optional QueryResult</li>" +
+        "<li><code>render_dot</code> — Graphviz with conflict styling</li>" +
+        "<li><code>render_html</code> — self-contained 2D SVG page</li>" +
+        "<li><code>render_graph_ui_html</code> — inlines the built React bundle + <code>layout3d</code> data into one file</li>" +
+        "<li>QueryResult highlights flow through as hot nodes/edges (evidence = cyan, tension = rose)</li></ul>"
+    },
+    layout3d: {
+      title: "layout3d.py — 3D layout adapter",
+      file: "noema/layout3d.py · 272 lines",
+      body: "<ul><li>Type-clustered initial positions on a ring, seeded by FNV-1a hash → fully deterministic</li>" +
+        "<li>Force-directed refinement: pairwise repulsion + spring edges, cooled over 180 iterations</li>" +
+        "<li>Node size from type/degree/activation; color and status from query evidence + tension</li>" +
+        "<li>Emits the <code>{nodes, edges, hyperedges, total_nodes}</code> contract the UI expects</li></ul>" +
+        "<div class='status-line'>Ported from codebase-memory-mcp's <code>src/ui/layout3d.c</code> pattern.</div>"
+    },
+    ui: {
+      title: "ui/ — React Three.js viewer",
+      file: "ui/src/ · Vite + @react-three/fiber · ~370 lines TSX",
+      body: "<ul><li><code>GraphScene</code> orbits a starfield with the node cloud + edge lines</li>" +
+        "<li><code>FilterPanel</code> toggles node types and edge types live</li>" +
+        "<li><code>NodeDetailPanel</code> shows confidence/activation/tension, provenance, and clickable neighbors</li>" +
+        "<li>Reads <code>window.NOEMA_GRAPH_DATA</code>, so one built bundle serves every graph</li></ul>"
+    },
+    outputs: {
+      title: "Artifacts on disk",
+      file: "repo root + docs/",
+      body: "<ul><li><code>noema_demo.html</code>, <code>noema_graph_ui.html</code> — committed demo renders</li>" +
+        "<li><code>memory.json</code> / <code>memory.dot</code> — saved-graph workflow outputs</li>" +
+        "<li><code>docs/</code> — 5 interactive HTML research artifacts + 3 markdown reviews that seeded the design</li></ul>"
+    },
+    // ---- goal view ----
+    "g-graph": {
+      title: "graph_store",
+      file: "goal: typed KG / hypergraph store",
+      body: "<ul><li>Entities, claims, methods, artifacts, evidence as first-class typed nodes</li>" +
+        "<li>N-ary scientific claims as hyperedges (method + dataset + result + caveat + …)</li></ul>" +
+        "<div class='status-line'><b>Today (partial):</b> the schema is fully realized — 13 node types, 12 edge types, ClaimHyperedge — but lives in in-memory dicts serialized to JSON. Needs a real graph DB for scale.</div>"
+    },
+    "g-vector": {
+      title: "vector_store",
+      file: "goal: multimodal embedding index",
+      body: "<ul><li>Embeddings for text spans, page images, figures, tables, slides, notes, concepts</li>" +
+        "<li>ANN index for fast semantic seeding</li></ul>" +
+        "<div class='status-line'><b>Today (toy):</b> hashing-vectorizer text embeddings, brute-force cosine over all nodes. The <code>embed_text</code> API boundary makes the swap surgical.</div>"
+    },
+    "g-document": {
+      title: "document_store",
+      file: "goal: raw artifacts + parsed regions",
+      body: "<ul><li>Original PDFs, slides, images preserved alongside parsed spans/pages/regions</li>" +
+        "<li>Every graph node can point back to an exact source region</li></ul>" +
+        "<div class='status-line'><b>Today (missing):</b> only summary strings and provenance path/line pointers; no raw artifact storage or span parsing.</div>"
+    },
+    "g-temporal": {
+      title: "temporal_layer",
+      file: "goal: versions + belief revision",
+      body: "<ul><li>Timestamps, version transactions, <code>supersedes</code> chains</li>" +
+        "<li>Answer “what did we believe when?” via versioned queries</li></ul>" +
+        "<div class='status-line'><b>Today (partial):</b> <code>created_at</code>, node versions, checkpoint log, and the <code>supersedes</code> edge type exist; time-travel queries don't.</div>"
+    },
+    "g-provenance": {
+      title: "provenance_layer",
+      file: "goal: source / page / figure / user / method",
+      body: "<ul><li>Every node, edge, and hyperedge records where it came from and how it was extracted</li></ul>" +
+        "<div class='status-line'><b>Today (prototyped):</b> provenance dicts (path + line ranges) flow from seeds and ingestion all the way into the UI detail panel. Closest-to-done component.</div>"
+    },
+    "g-operator": {
+      title: "operator_layer",
+      file: "goal: learned message passing stack",
+      body: "<ul><li>Relational Graph Transformer + sparse global attention</li>" +
+        "<li>Hyperedge claim operators, temporal/SSM state, optional sheaf diffusion for contradictions</li></ul>" +
+        "<div class='status-line'><b>Today (heuristic):</b> <code>propagate()</code> imitates each operator family with hand-tuned weights — enough to validate interfaces and demo behavior, nothing learned.</div>"
+    },
+    "g-concept": {
+      title: "concept_layer",
+      file: "goal: optional model-internal concepts",
+      body: "<ul><li>SAEs / CAVs / CBMs / VLM concept labels attached as graph nodes</li>" +
+        "<li>Bridges latent-space concepts and the explicit idea graph</li></ul>" +
+        "<div class='status-line'><b>Today (missing):</b> thoroughly reviewed in <code>docs/concept_modeling_latent_space_literature_review.md</code>; no code.</div>"
+    },
+    "g-update": {
+      title: "update_loop",
+      file: "goal: ingest → extract → link → embed → validate → version → index",
+      body: "<ul><li>Multimodal ingestion: PDFs, arXiv, slides, images, notes</li>" +
+        "<li>LLM extraction of claims and relations; validation gate before indexing</li></ul>" +
+        "<div class='status-line'><b>Today (partial):</b> text-only <code>ingest_text()</code> with keyword heuristics; embed + version steps exist, extract is naive, validate is absent.</div>"
+    },
+    "g-validation": {
+      title: "validation_loop",
+      file: "goal: contradiction checks + confidence scoring",
+      body: "<ul><li>Confidence recomputed from source quality, recency, evidence count, validation status</li>" +
+        "<li>Causal/experimental checks where possible</li></ul>" +
+        "<div class='status-line'><b>Today (partial):</b> contradictions are explicit edges that raise tension and damp activation, and conflicts surface in every answer — but confidence updates come only from propagation dynamics.</div>"
+    },
+    "g-retrieval": {
+      title: "retrieval_loop",
+      file: "goal: hybrid retrieval → evidence-backed answers",
+      body: "<ul><li>Vector seed → graph expansion → temporal/provenance filters → rerank</li>" +
+        "<li>Answers with evidence paths and uncertainty, updating as evidence arrives</li></ul>" +
+        "<div class='status-line'><b>Today (prototyped):</b> the full loop runs — seeds, 2-hop expansion, scored paths, preserved conflicts — minus temporal filters and LLM synthesis.</div>"
+    }
+  };
+
+  function wireDiagram(svgSelector, panelId) {
+    var panel = document.getElementById(panelId);
+    var nodes = document.querySelectorAll(svgSelector + " .dnode");
+    nodes.forEach(function (node) {
+      node.addEventListener("click", function () {
+        nodes.forEach(function (n) { n.classList.remove("selected"); });
+        node.classList.add("selected");
+        var d = DETAILS[node.dataset.detail];
+        if (!d) return;
+        panel.innerHTML = "<h3>" + d.title + "</h3><div class='file'>" + d.file + "</div>" + d.body;
+      });
+    });
+  }
+  wireDiagram("#view-current", "detail-current");
+  wireDiagram("#view-goal", "detail-goal");
+
+  // ---- operator playground (mirrors propagate() mode → term mapping) -------
+  var OP_TERMS = {
+    hybrid: ["local", "global", "hyper", "ssm", "sheaf"],
+    local: ["local"],
+    global: ["global"],
+    hyper: ["hyper"],
+    sheaf: ["local", "sheaf"],
+    ssm: ["ssm"]
+  };
+  var opButtons = document.querySelectorAll(".op-btn");
+  var terms = document.querySelectorAll(".term");
+  function setOperator(op) {
+    opButtons.forEach(function (b) { b.classList.toggle("active", b.dataset.op === op); });
+    var active = OP_TERMS[op] || [];
+    terms.forEach(function (t) { t.classList.toggle("on", active.indexOf(t.dataset.term) !== -1); });
+  }
+  opButtons.forEach(function (b) {
+    b.addEventListener("click", function () { setOperator(b.dataset.op); });
+  });
+  setOperator("hybrid");
+})();
+</script>
+</body>
+</html>
