@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>New Project Onboarding Companion</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --border: rgba(148, 163, 184, 0.24);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.22), transparent 32rem),
+        radial-gradient(circle at 78% 4%, rgba(167, 139, 250, 0.20), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 4rem clamp(1rem, 5vw, 5rem) 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.78rem; font-weight: 800; }
+    h1 { font-size: clamp(2.3rem, 6vw, 5.5rem); line-height: 0.95; margin: 0.5rem 0 1rem; max-width: 13ch; }
+    h2 { margin-top: 0; font-size: clamp(1.4rem, 3vw, 2.1rem); }
+    h3 { margin: 0 0 0.5rem; }
+    p { color: var(--muted); line-height: 1.65; }
+    a { color: var(--accent); }
+    main { padding: 2rem clamp(1rem, 5vw, 5rem) 5rem; display: grid; gap: 1.5rem; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.5rem; align-items: stretch; }
+    .card, .stage, .output {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92), rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+    .pill { border: 1px solid var(--border); border-radius: 999px; padding: 0.45rem 0.75rem; color: var(--muted); background: rgba(15, 23, 42, 0.72); }
+    .progress-wrap { background: var(--panel-2); border-radius: 999px; overflow: hidden; height: 1rem; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 180ms ease; }
+    .progress-label { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tab {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      padding: 0.7rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .tab[aria-selected="true"] { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #06111f; border-color: transparent; }
+    .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .stage { min-height: 16rem; }
+    .stage ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.65rem; }
+    label.check { display: grid; grid-template-columns: auto 1fr; gap: 0.65rem; align-items: start; color: var(--text); }
+    input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--good); margin-top: 0.15rem; }
+    .stage small { color: var(--muted); display: block; margin-top: 0.9rem; }
+    .hidden { display: none; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .field { display: grid; gap: 0.35rem; }
+    .field.full { grid-column: 1 / -1; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 0.75rem 0.85rem;
+      font: inherit;
+    }
+    textarea { min-height: 7rem; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+    button.action {
+      border: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #06111f;
+      font-weight: 900;
+      border-radius: 14px;
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+    }
+    button.secondary { background: rgba(148, 163, 184, 0.12); color: var(--text); border: 1px solid var(--border); }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1rem;
+      color: #dbeafe;
+      min-height: 12rem;
+    }
+    .timeline { display: grid; gap: 0.9rem; }
+    .step { display: grid; grid-template-columns: auto 1fr; gap: 0.85rem; align-items: start; }
+    .dot { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: rgba(56, 189, 248, 0.18); color: var(--accent); font-weight: 900; border: 1px solid var(--border); }
+    .repo-tree { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #c4b5fd; line-height: 1.7; }
+    @media (max-width: 900px) {
+      .hero-grid, .stages, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Interactive companion</div>
+    <h1>New project onboarding</h1>
+    <p>Use this page to define a project, track readiness, and generate starter docs. Full written guide: <a href="new-project-onboarding.md">new-project-onboarding.md</a>.</p>
+    <div class="pill-row">
+      <span class="pill">Define scope</span>
+      <span class="pill">Create baseline</span>
+      <span class="pill">Document workflow</span>
+      <span class="pill">Verify first milestone</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-grid">
+      <div class="card">
+        <div class="progress-label"><strong>Readiness progress</strong><span id="progressText">0%</span></div>
+        <div class="progress-wrap" aria-label="Checklist completion"><div class="progress-bar" id="progressBar"></div></div>
+        <p id="progressHint">Start by checking off repo basics, docs, tests, automation, and ownership.</p>
+      </div>
+      <div class="card repo-tree" aria-label="Suggested project structure">
+project-name/<br />
+├── README.md<br />
+├── AGENTS.md<br />
+├── docs/<br />
+├── src/<br />
+├── tests/<br />
+├── scripts/<br />
+├── config/<br />
+├── .env.example<br />
+└── .gitignore
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="Onboarding sections">
+        <button class="tab" role="tab" aria-selected="true" data-tab="checklist">Checklist</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="brief">Project brief</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="workflow">Workflow</button>
+      </div>
+    </section>
+
+    <section id="checklist" class="tab-panel">
+      <div class="stages">
+        <article class="stage">
+          <h3>1. Definition</h3>
+          <ul>
+            <li><label class="check"><input type="checkbox" data-item="problem" /> Problem statement written</label></li>
+            <li><label class="check"><input type="checkbox" data-item="users" /> Intended users identified</label></li>
+            <li><label class="check"><input type="checkbox" data-item="success" /> Success criteria defined</label></li>
+            <li><label class="check"><input type="checkbox" data-item="scope" /> Out-of-scope items listed</label></li>
+          </ul>
+          <small>Output: concise project purpose and boundaries.</small>
+        </article>
+        <article class="stage">
+          <h3>2. Repo baseline</h3>
+          <ul>
+            <li><label class="check"><input type="checkbox" data-item="readme" /> README added</label></li>
+            <li><label class="check"><input type="checkbox" data-item="agents" /> Contributor instructions added</label></li>
+            <li><label class="check"><input type="checkbox" data-item="gitignore" /> `.gitignore` added</label></li>
+            <li><label class="check"><input type="checkbox" data-item="env" /> `.env.example` added</label></li>
+          </ul>
+          <small>Output: new contributors know how to start.</small>
+        </article>
+        <article class="stage">
+          <h3>3. Development readiness</h3>
+          <ul>
+            <li><label class="check"><input type="checkbox" data-item="tests" /> Test command documented</label></li>
+            <li><label class="check"><input type="checkbox" data-item="automation" /> Lint/format/CI path defined</label></li>
+            <li><label class="check"><input type="checkbox" data-item="deployment" /> Deployment assumptions documented</label></li>
+            <li><label class="check"><input type="checkbox" data-item="commit" /> Initial commit made</label></li>
+          </ul>
+          <small>Output: project can move into feature work.</small>
+        </article>
+      </div>
+    </section>
+
+    <section id="brief" class="tab-panel hidden">
+      <div class="card">
+        <h2>Generate starter project brief</h2>
+        <div class="form-grid">
+          <label class="field">Project name<input type="text" id="name" placeholder="Example: Support Volume Dashboard" /></label>
+          <label class="field">Primary user<input type="text" id="user" placeholder="Example: Support managers" /></label>
+          <label class="field full">Problem<textarea id="problem" placeholder="What problem does this solve?"></textarea></label>
+          <label class="field full">Success criteria<textarea id="criteria" placeholder="What measurable outcome means this worked?"></textarea></label>
+          <label class="field">Tech stack<input type="text" id="stack" placeholder="Example: Python, FastAPI, PostgreSQL" /></label>
+          <label class="field">Deployment target<input type="text" id="deploy" placeholder="Example: Render staging + production" /></label>
+        </div>
+        <div class="actions">
+          <button class="action" id="generate">Generate brief</button>
+          <button class="action secondary" id="copy">Copy brief</button>
+          <button class="action secondary" id="reset">Reset saved state</button>
+        </div>
+        <pre id="output" aria-live="polite">Fill the form, then generate a starter README/brief section.</pre>
+      </div>
+    </section>
+
+    <section id="workflow" class="tab-panel hidden">
+      <div class="card timeline">
+        <h2>Recommended first workflow</h2>
+        <div class="step"><div class="dot">1</div><div><strong>Create branch or repo.</strong><p>Initialize Git, add baseline structure, avoid committing secrets.</p></div></div>
+        <div class="step"><div class="dot">2</div><div><strong>Document setup.</strong><p>README, contributor instructions, common commands, and env vars.</p></div></div>
+        <div class="step"><div class="dot">3</div><div><strong>Add smokeable code.</strong><p>Entry point, config, logging, health check, and first minimal feature.</p></div></div>
+        <div class="step"><div class="dot">4</div><div><strong>Verify.</strong><p>Run test/lint/sanity checks, update docs, then commit.</p></div></div>
+        <div class="step"><div class="dot">5</div><div><strong>Plan next milestone.</strong><p>Roadmap now/next/later and record architecture decisions.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const stateKey = "new-project-onboarding-state-v1";
+    const checks = [...document.querySelectorAll("input[type='checkbox'][data-item]")];
+    const fields = [...document.querySelectorAll("#brief input, #brief textarea")];
+    const tabs = [...document.querySelectorAll(".tab")];
+    const panels = [...document.querySelectorAll(".tab-panel")];
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const progressHint = document.getElementById("progressHint");
+    const output = document.getElementById("output");
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(stateKey)) || {}; }
+      catch { return {}; }
+    }
+
+    function saveState() {
+      const state = { checks: {}, fields: {}, output: output.textContent };
+      checks.forEach((box) => { state.checks[box.dataset.item] = box.checked; });
+      fields.forEach((field) => { state.fields[field.id] = field.value; });
+      localStorage.setItem(stateKey, JSON.stringify(state));
+    }
+
+    function updateProgress() {
+      const done = checks.filter((box) => box.checked).length;
+      const pct = Math.round((done / checks.length) * 100);
+      progressBar.style.width = pct + "%";
+      progressText.textContent = pct + "%";
+      progressHint.textContent = pct === 100
+        ? "Ready for focused feature work. Make sure the initial commit exists."
+        : `${done} of ${checks.length} onboarding items complete.`;
+    }
+
+    function switchTab(tabName) {
+      tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.tab === tabName)));
+      panels.forEach((panel) => panel.classList.toggle("hidden", panel.id !== tabName));
+    }
+
+    function generateBrief() {
+      const value = (id, fallback) => document.getElementById(id).value.trim() || fallback;
+      const name = value("name", "Project Name");
+      const user = value("user", "Primary user");
+      const problem = value("problem", "Describe the problem this project solves.");
+      const criteria = value("criteria", "Define measurable success criteria.");
+      const stack = value("stack", "Language / framework / database / testing stack");
+      const deploy = value("deploy", "Staging and production deployment target");
+      output.textContent = `# ${name}\n\n## Overview\n\n${problem}\n\n## Intended user\n\n${user}\n\n## Success criteria\n\n${criteria}\n\n## Tech stack\n\n${stack}\n\n## Deployment\n\n${deploy}\n\n## First milestone checklist\n\n- [ ] README added\n- [ ] Contributor instructions added\n- [ ] Setup command documented\n- [ ] Test command documented\n- [ ] .env.example added\n- [ ] Initial commit made\n`;
+      saveState();
+    }
+
+    const saved = loadState();
+    checks.forEach((box) => {
+      box.checked = Boolean(saved.checks && saved.checks[box.dataset.item]);
+      box.addEventListener("change", () => { updateProgress(); saveState(); });
+    });
+    fields.forEach((field) => {
+      if (saved.fields && saved.fields[field.id]) field.value = saved.fields[field.id];
+      field.addEventListener("input", saveState);
+    });
+    if (saved.output) output.textContent = saved.output;
+    tabs.forEach((tab) => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+    document.getElementById("generate").addEventListener("click", generateBrief);
+    document.getElementById("copy").addEventListener("click", async () => navigator.clipboard.writeText(output.textContent));
+    document.getElementById("reset").addEventListener("click", () => { localStorage.removeItem(stateKey); location.reload(); });
+    updateProgress();
+  </script>
+</body>
+</html>
