@@ -1,4 +1,4 @@
-"""Small CPU-only masked latent-prediction demo using generated shapes."""
+"""Architecture-only masked-latent demo using generated shapes."""
 
 from __future__ import annotations
 
@@ -209,7 +209,7 @@ def _render_html(
     health = "non-collapsed" if result.target_variance > 1e-6 else "collapsed"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Noema educational JEPA diagnostic</title>
+<title>Noema architecture-only image JEPA diagnostic</title>
 <style>
 :root {{ color-scheme: dark; font-family: system-ui, sans-serif; background:#07111f; color:#dbeafe }}
 body {{ max-width:1100px; margin:auto; padding:2rem }} h1,h2 {{ color:#f8fafc }}
@@ -218,7 +218,7 @@ body {{ max-width:1100px; margin:auto; padding:2rem }} h1,h2 {{ color:#f8fafc }}
 .metrics {{ display:flex; flex-wrap:wrap; gap:.7rem }} .metric {{ background:#132640; padding:.6rem .8rem; border-radius:8px }}
 svg {{ width:100%; height:auto }} .legend {{ display:flex; gap:1rem }} code {{ color:#7dd3fc }}
 </style></head><body>
-<h1>Educational masked-latent JEPA</h1>
+<h1>Architecture-only image JEPA</h1>
 <p>Generated 32×32 shapes → patch masks → context encoder → predictor → EMA target representations. No pixel reconstruction.</p>
 <div class="metrics">
 <span class="metric">loss <b>{result.initial_loss:.4f} → {result.final_loss:.4f}</b></span>

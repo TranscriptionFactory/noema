@@ -23,7 +23,9 @@ class JEPASmokeTests(unittest.TestCase):
             self.assertGreater(result.ema_delta, 0)
             self.assertGreater(result.target_variance, 1e-6)
             self.assertTrue(output.exists())
-            self.assertIn("Target-latent PCA", output.read_text(encoding="utf-8"))
+            diagnostic = output.read_text(encoding="utf-8")
+            self.assertIn("Architecture-only image JEPA", diagnostic)
+            self.assertIn("Target-latent PCA", diagnostic)
 
 
 if __name__ == "__main__":
