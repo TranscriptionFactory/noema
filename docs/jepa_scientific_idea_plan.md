@@ -1,6 +1,8 @@
 # JEPA Scientific-Idea Plan
 
-Status: P0 and P1 complete; P2 deliberately deferred.
+Status: P0 and experimental P1 complete; fidelity acceptance pending; P2 deliberately deferred.
+
+Promotion contract: [scientific-idea representation fidelity rubric and evaluation matrix](jepa_fidelity_rubric.md).
 
 ## Correction
 
@@ -176,7 +178,10 @@ Diagnostic must show:
 
 No reconstructed prose. JEPA predicts latent representations, not paper text.
 
-## Acceptance gates
+## P1 experiment gates
+
+These gates validate the existing experiment only. Promotion beyond P1 uses
+the stricter frozen fidelity rubric and evaluation matrix linked above.
 
 All must pass:
 
@@ -224,6 +229,18 @@ The sweep is reproducible by running the command above with `--seed 0` through `
 8. Add one regression test covering loss, baselines, EMA, collapse, provenance, and artifact creation.
 
 Exit: every acceptance gate above passes for the JEPA idea.
+
+### Fidelity promotion gate — required before P2
+
+1. Extend the artifact contract to reference typed cards, evidence relations,
+   full provenance, and corpus/model/evaluation versions.
+2. Separate source-split and model-initialization seeds.
+3. Audit the corpus and freeze the development/final evaluation assets.
+4. Implement the evaluation matrix without changing model capacity.
+5. Run Final v1 once and publish every aggregate and per-idea/source/type table.
+
+Exit: every row in `jepa_fidelity_rubric.md` passes; P2 remains blocked until
+then.
 
 ### P2 — Query without corrupting the graph
 
