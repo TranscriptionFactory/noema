@@ -162,8 +162,9 @@ uv run --extra jepa noema jepa-idea \
 
 Artifacts:
 
-- `model.pt`: encoder, predictor, EMA target encoder, seed, and corpus digest.
-- `ideas.json`: idea latents keyed by idea ID with model/corpus provenance.
+- `model.pt`: encoder, predictor, EMA target encoder, split/init seeds, artifact ID, and corpus/protocol digests.
+- `ideas.json`: versioned idea latents plus typed cards, evidence relations, sources, limitations, and unstable neighbors.
+- `evaluation.json`: split/init seeds, source masks, protocol digest, corpus audit, per-query diagnostics, and metrics.
 - `jepa.html`: standalone diagnostic.
 
 Diagnostic must show:
@@ -232,12 +233,19 @@ Exit: every acceptance gate above passes for the JEPA idea.
 
 ### Fidelity promotion gate — required before P2
 
-1. Extend the artifact contract to reference typed cards, evidence relations,
-   full provenance, and corpus/model/evaluation versions.
-2. Separate source-split and model-initialization seeds.
-3. Audit the corpus and freeze the development/final evaluation assets.
-4. Implement the evaluation matrix without changing model capacity.
-5. Run Final v1 once and publish every aggregate and per-idea/source/type table.
+- [x] Extend the artifact contract to reference typed cards, evidence relations,
+  full provenance, unstable neighbors, and corpus/model/evaluation versions.
+- [x] Separate source-split and model-initialization seeds.
+- [x] Run the initial committed-card audit and freeze the development/final evaluation assets in
+  `data/idea_fidelity_protocol_v1.json`.
+- [ ] Implement multi-seed aggregation and every remaining evaluation-matrix
+  row without changing model capacity.
+- [ ] Run Final v1 once and publish every aggregate and per-idea/source/type
+  table.
+
+Development audit: [`jepa_corpus_fidelity_audit.md`](jepa_corpus_fidelity_audit.md).
+The seed-7 diagnostic fails identity, evidence discovery, coverage, and
+controlled source-addition gates versus mean hashing; P2 remains blocked.
 
 Exit: every row in `jepa_fidelity_rubric.md` passes; P2 remains blocked until
 then.

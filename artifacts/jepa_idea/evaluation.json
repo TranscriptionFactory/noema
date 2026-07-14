@@ -1,0 +1,1480 @@
+{
+  "artifact_id": "20f751e579b14d222744fc2b1454a45c52903c9f640d9d061f9fa9565c290496",
+  "artifact_version": 1,
+  "corpus_audit": {
+    "corpus_digest": "539870168b6666c7068dec8ee399d4a80e32ff4043b2aa32ba2f9173180f38a5",
+    "ideas": 8,
+    "observations": 102,
+    "per_idea": {
+      "causal-representation": {
+        "missing_types": [],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 1,
+          "neutral": 4,
+          "qualifies": 3,
+          "supports": 4
+        },
+        "source_kinds": {
+          "paper": 4
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 2,
+          "Extension": 2,
+          "Limitation": 2,
+          "Mechanism": 3,
+          "OpenQuestion": 2
+        }
+      },
+      "concept-bottlenecks": {
+        "missing_types": [
+          "OpenQuestion"
+        ],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 0,
+          "neutral": 3,
+          "qualifies": 2,
+          "supports": 7
+        },
+        "source_kinds": {
+          "paper": 4
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 4,
+          "Extension": 3,
+          "Limitation": 2,
+          "Mechanism": 2,
+          "OpenQuestion": 0
+        }
+      },
+      "continual-kg-embeddings": {
+        "missing_types": [
+          "OpenQuestion"
+        ],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 1,
+          "neutral": 3,
+          "qualifies": 3,
+          "supports": 5
+        },
+        "source_kinds": {
+          "paper": 4
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 4,
+          "Extension": 2,
+          "Limitation": 3,
+          "Mechanism": 2,
+          "OpenQuestion": 0
+        }
+      },
+      "graphrag": {
+        "missing_types": [
+          "OpenQuestion"
+        ],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 0,
+          "neutral": 5,
+          "qualifies": 1,
+          "supports": 6
+        },
+        "source_kinds": {
+          "paper": 4
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 4,
+          "Extension": 2,
+          "Limitation": 1,
+          "Mechanism": 4,
+          "OpenQuestion": 0
+        }
+      },
+      "hypergraph-retrieval": {
+        "missing_types": [
+          "OpenQuestion"
+        ],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 0,
+          "neutral": 4,
+          "qualifies": 2,
+          "supports": 6
+        },
+        "source_kinds": {
+          "paper": 4
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 4,
+          "Extension": 2,
+          "Limitation": 2,
+          "Mechanism": 3,
+          "OpenQuestion": 0
+        }
+      },
+      "jepa": {
+        "missing_types": [],
+        "observations": 18,
+        "relation_counts": {
+          "contradicts": 1,
+          "neutral": 8,
+          "qualifies": 3,
+          "supports": 6
+        },
+        "source_kinds": {
+          "code": 1,
+          "paper": 5
+        },
+        "sources": 6,
+        "type_counts": {
+          "Definition": 2,
+          "Evidence": 5,
+          "Extension": 2,
+          "Limitation": 1,
+          "Mechanism": 6,
+          "OpenQuestion": 2
+        }
+      },
+      "representation-engineering": {
+        "missing_types": [
+          "OpenQuestion"
+        ],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 0,
+          "neutral": 5,
+          "qualifies": 1,
+          "supports": 6
+        },
+        "source_kinds": {
+          "paper": 4
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 4,
+          "Extension": 2,
+          "Limitation": 1,
+          "Mechanism": 4,
+          "OpenQuestion": 0
+        }
+      },
+      "sparse-autoencoders": {
+        "missing_types": [],
+        "observations": 12,
+        "relation_counts": {
+          "contradicts": 0,
+          "neutral": 4,
+          "qualifies": 2,
+          "supports": 6
+        },
+        "source_kinds": {
+          "paper": 3,
+          "report": 1
+        },
+        "sources": 4,
+        "type_counts": {
+          "Definition": 1,
+          "Evidence": 4,
+          "Extension": 2,
+          "Limitation": 1,
+          "Mechanism": 3,
+          "OpenQuestion": 1
+        }
+      }
+    },
+    "provenance_complete": true,
+    "sources": 34
+  },
+  "corpus_digest": "539870168b6666c7068dec8ee399d4a80e32ff4043b2aa32ba2f9173180f38a5",
+  "fidelity_diagnostics": {
+    "evidence_queries": [
+      {
+        "id": "causal-evidence-definition",
+        "idea_id": "causal-representation",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "causal-representation-definition-1",
+          "causal-representation-extension-1",
+          "causal-representation-openquestion-1",
+          "causalvae-limitation-1",
+          "invariance-limits-openquestion-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Definition"
+      },
+      {
+        "id": "causal-evidence-weak-supervision",
+        "idea_id": "causal-representation",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "weak-disentanglement-mechanism-1",
+          "causalvae-evidence-1",
+          "causalvae-limitation-1",
+          "invariance-limits-openquestion-1",
+          "causalvae-mechanism-1"
+        ],
+        "trained_ndcg5": 0.6131471927654584,
+        "trained_recall5": 0.5,
+        "type": "Mechanism"
+      },
+      {
+        "id": "causal-evidence-boundary",
+        "idea_id": "causal-representation",
+        "mean_hashing_ndcg5": 0.9197207891481876,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "invariance-limits-limitation-1",
+          "invariance-limits-openquestion-1",
+          "causal-representation-definition-1",
+          "invariance-limits-mechanism-1",
+          "causalvae-limitation-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Limitation"
+      },
+      {
+        "id": "cbm-evidence-definition",
+        "idea_id": "concept-bottlenecks",
+        "mean_hashing_ndcg5": 0.43067655807339306,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "cbm-mechanism-1",
+          "cem-extension-1",
+          "label-free-cbm-extension-1",
+          "cbm-evidence-1",
+          "posthoc-cbm-extension-1"
+        ],
+        "trained_ndcg5": 0.0,
+        "trained_recall5": 0.0,
+        "type": "Definition"
+      },
+      {
+        "id": "cbm-evidence-intervention",
+        "idea_id": "concept-bottlenecks",
+        "mean_hashing_ndcg5": 0.43067655807339306,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "posthoc-cbm-mechanism-1",
+          "label-free-cbm-extension-1",
+          "cem-limitation-1",
+          "label-free-cbm-limitation-1",
+          "cem-evidence-1"
+        ],
+        "trained_ndcg5": 0.0,
+        "trained_recall5": 0.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "cbm-evidence-labels",
+        "idea_id": "concept-bottlenecks",
+        "mean_hashing_ndcg5": 0.7039180890341347,
+        "mean_hashing_recall5": 0.6666666666666666,
+        "trained_card_ids": [
+          "label-free-cbm-extension-1",
+          "cem-evidence-1",
+          "cem-limitation-1",
+          "cem-extension-1",
+          "label-free-cbm-limitation-1"
+        ],
+        "trained_ndcg5": 0.8854598815714874,
+        "trained_recall5": 1.0,
+        "type": "Extension"
+      },
+      {
+        "id": "continual-evidence-definition",
+        "idea_id": "continual-kg-embeddings",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "continual-kge-definition-1",
+          "incremental-distillation-mechanism-1",
+          "entity-interference-limitation-1",
+          "incremental-distillation-limitation-1",
+          "incremental-lora-evidence-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Definition"
+      },
+      {
+        "id": "continual-evidence-distillation",
+        "idea_id": "continual-kg-embeddings",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "incremental-distillation-mechanism-1",
+          "continual-kge-definition-1",
+          "incremental-distillation-evidence-1",
+          "entity-interference-limitation-1",
+          "incremental-distillation-limitation-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "continual-evidence-interference",
+        "idea_id": "continual-kg-embeddings",
+        "mean_hashing_ndcg5": 0.6131471927654584,
+        "mean_hashing_recall5": 0.5,
+        "trained_card_ids": [
+          "entity-interference-limitation-1",
+          "incremental-distillation-mechanism-1",
+          "incremental-distillation-limitation-1",
+          "entity-interference-extension-1",
+          "incremental-distillation-evidence-1"
+        ],
+        "trained_ndcg5": 0.6131471927654584,
+        "trained_recall5": 0.5,
+        "type": "Evidence"
+      },
+      {
+        "id": "graphrag-evidence-definition",
+        "idea_id": "graphrag",
+        "mean_hashing_ndcg5": 0.8772153153380493,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "global-graphrag-mechanism-1",
+          "global-graphrag-definition-1",
+          "global-graphrag-evidence-1",
+          "hipporag-evidence-1",
+          "lightrag-mechanism-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Definition"
+      },
+      {
+        "id": "graphrag-evidence-multihop",
+        "idea_id": "graphrag",
+        "mean_hashing_ndcg5": 0.38685280723454163,
+        "mean_hashing_recall5": 0.5,
+        "trained_card_ids": [
+          "hipporag-evidence-1",
+          "kg2rag-mechanism-1",
+          "global-graphrag-mechanism-1",
+          "hipporag-mechanism-1",
+          "global-graphrag-evidence-1"
+        ],
+        "trained_ndcg5": 0.6509209298071326,
+        "trained_recall5": 1.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "graphrag-evidence-limitation",
+        "idea_id": "graphrag",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "kg2rag-limitation-1",
+          "lightrag-evidence-1",
+          "kg2rag-evidence-1",
+          "kg2rag-mechanism-1",
+          "global-graphrag-evidence-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Limitation"
+      },
+      {
+        "id": "hypergraph-evidence-definition",
+        "idea_id": "hypergraph-retrieval",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "hypergraphrag-mechanism-1",
+          "hyper-rag-mechanism-1",
+          "order-aware-limitation-1",
+          "order-aware-evidence-1",
+          "hypergraphrag-evidence-1"
+        ],
+        "trained_ndcg5": 0.0,
+        "trained_recall5": 0.0,
+        "type": "Definition"
+      },
+      {
+        "id": "hypergraph-evidence-granularity",
+        "idea_id": "hypergraph-retrieval",
+        "mean_hashing_ndcg5": 0.5,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "order-aware-limitation-1",
+          "order-aware-evidence-1",
+          "hypergraphrag-mechanism-1",
+          "hyper-rag-mechanism-1",
+          "order-aware-extension-1"
+        ],
+        "trained_ndcg5": 0.0,
+        "trained_recall5": 0.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "hypergraph-evidence-order",
+        "idea_id": "hypergraph-retrieval",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "order-aware-limitation-1",
+          "order-aware-extension-1",
+          "order-aware-evidence-1",
+          "hypergraphrag-mechanism-1",
+          "hypergraphrag-evidence-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Extension"
+      },
+      {
+        "id": "jepa-evidence-definition",
+        "idea_id": "jepa",
+        "mean_hashing_ndcg5": 0.3065735963827292,
+        "mean_hashing_recall5": 0.5,
+        "trained_card_ids": [
+          "ijepa-paper-mechanism-1",
+          "vjepa2-paper-mechanism-1",
+          "ami-paper-definition-1",
+          "ami-paper-mechanism-1",
+          "ijepa-code-mechanism-1"
+        ],
+        "trained_ndcg5": 0.3065735963827292,
+        "trained_recall5": 0.5,
+        "type": "Definition"
+      },
+      {
+        "id": "jepa-evidence-ema",
+        "idea_id": "jepa",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "ijepa-paper-mechanism-1",
+          "ijepa-code-mechanism-2",
+          "ijepa-code-mechanism-1",
+          "slow-features-paper-openquestion-1",
+          "ijepa-paper-definition-1"
+        ],
+        "trained_ndcg5": 0.6934264036172708,
+        "trained_recall5": 1.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "jepa-evidence-counterexample",
+        "idea_id": "jepa",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "slow-features-paper-limitation-1",
+          "slow-features-paper-openquestion-1",
+          "slow-features-paper-evidence-1",
+          "vjepa2-paper-extension-1",
+          "ijepa-paper-definition-1"
+        ],
+        "trained_ndcg5": 0.9197207891481876,
+        "trained_recall5": 1.0,
+        "type": "Evidence"
+      },
+      {
+        "id": "repe-evidence-definition",
+        "idea_id": "representation-engineering",
+        "mean_hashing_ndcg5": 0.3065735963827292,
+        "mean_hashing_recall5": 0.5,
+        "trained_card_ids": [
+          "actadd-mechanism-1",
+          "caa-extension-1",
+          "repe-evidence-1",
+          "caa-evidence-1",
+          "actadd-evidence-1"
+        ],
+        "trained_ndcg5": 0.0,
+        "trained_recall5": 0.0,
+        "type": "Definition"
+      },
+      {
+        "id": "repe-evidence-contrastive",
+        "idea_id": "representation-engineering",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "caa-mechanism-1",
+          "actadd-mechanism-1",
+          "caa-evidence-1",
+          "caa-extension-1",
+          "repe-evidence-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "repe-evidence-tradeoff",
+        "idea_id": "representation-engineering",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "iti-limitation-1",
+          "iti-mechanism-1",
+          "actadd-mechanism-1",
+          "repe-evidence-1",
+          "iti-evidence-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Limitation"
+      },
+      {
+        "id": "sae-evidence-definition",
+        "idea_id": "sparse-autoencoders",
+        "mean_hashing_ndcg5": 1.0,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "sae-features-definition-1",
+          "sae-features-mechanism-1",
+          "sae-features-evidence-1",
+          "scaling-monosemanticity-openquestion-1",
+          "scaling-monosemanticity-extension-1"
+        ],
+        "trained_ndcg5": 1.0,
+        "trained_recall5": 1.0,
+        "type": "Definition"
+      },
+      {
+        "id": "sae-evidence-scaling",
+        "idea_id": "sparse-autoencoders",
+        "mean_hashing_ndcg5": 0.5012658353418871,
+        "mean_hashing_recall5": 1.0,
+        "trained_card_ids": [
+          "scaling-monosemanticity-openquestion-1",
+          "sparse-circuits-extension-1",
+          "sae-scaling-evidence-1",
+          "sparse-circuits-mechanism-1",
+          "sparse-circuits-evidence-1"
+        ],
+        "trained_ndcg5": 0.0,
+        "trained_recall5": 0.0,
+        "type": "Mechanism"
+      },
+      {
+        "id": "sae-evidence-causality",
+        "idea_id": "sparse-autoencoders",
+        "mean_hashing_ndcg5": 0.6131471927654584,
+        "mean_hashing_recall5": 0.5,
+        "trained_card_ids": [
+          "scaling-monosemanticity-openquestion-1",
+          "scaling-monosemanticity-evidence-1",
+          "scaling-monosemanticity-extension-1",
+          "sparse-circuits-evidence-1",
+          "sae-features-evidence-1"
+        ],
+        "trained_ndcg5": 0.6131471927654584,
+        "trained_recall5": 0.5,
+        "type": "OpenQuestion"
+      }
+    ],
+    "evidence_recall5_by_type": {
+      "Definition": 0.5625,
+      "Evidence": 0.75,
+      "Extension": 1.0,
+      "Limitation": 1.0,
+      "Mechanism": 0.5625,
+      "OpenQuestion": 0.5
+    },
+    "identity_queries": [
+      {
+        "confusion_passed": true,
+        "id": "causal-identity-1",
+        "idea_id": "causal-representation",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "causal-identity-2",
+        "idea_id": "causal-representation",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "causal-identity-3",
+        "idea_id": "causal-representation",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "cbm-identity-1",
+        "idea_id": "concept-bottlenecks",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "cbm-identity-2",
+        "idea_id": "concept-bottlenecks",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "cbm-identity-3",
+        "idea_id": "concept-bottlenecks",
+        "mean_hashing_rank": 2,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "continual-identity-1",
+        "idea_id": "continual-kg-embeddings",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "continual-identity-2",
+        "idea_id": "continual-kg-embeddings",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "continual-identity-3",
+        "idea_id": "continual-kg-embeddings",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "graphrag-identity-1",
+        "idea_id": "graphrag",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "graphrag-identity-2",
+        "idea_id": "graphrag",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": false,
+        "id": "graphrag-identity-3",
+        "idea_id": "graphrag",
+        "mean_hashing_rank": 1,
+        "trained_rank": 3
+      },
+      {
+        "confusion_passed": true,
+        "id": "hypergraph-identity-1",
+        "idea_id": "hypergraph-retrieval",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "hypergraph-identity-2",
+        "idea_id": "hypergraph-retrieval",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "hypergraph-identity-3",
+        "idea_id": "hypergraph-retrieval",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "jepa-identity-1",
+        "idea_id": "jepa",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "jepa-identity-2",
+        "idea_id": "jepa",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "jepa-identity-3",
+        "idea_id": "jepa",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "repe-identity-1",
+        "idea_id": "representation-engineering",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "repe-identity-2",
+        "idea_id": "representation-engineering",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "repe-identity-3",
+        "idea_id": "representation-engineering",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": true,
+        "id": "sae-identity-1",
+        "idea_id": "sparse-autoencoders",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      },
+      {
+        "confusion_passed": false,
+        "id": "sae-identity-2",
+        "idea_id": "sparse-autoencoders",
+        "mean_hashing_rank": 1,
+        "trained_rank": 3
+      },
+      {
+        "confusion_passed": true,
+        "id": "sae-identity-3",
+        "idea_id": "sparse-autoencoders",
+        "mean_hashing_rank": 1,
+        "trained_rank": 1
+      }
+    ],
+    "relationship_trials": [
+      {
+        "id": "structured-retrieval",
+        "passed": true,
+        "related_similarity": 0.13300463557243347,
+        "unrelated_similarity": -0.03020969033241272
+      },
+      {
+        "id": "activation-representations",
+        "passed": true,
+        "related_similarity": 0.00659983791410923,
+        "unrelated_similarity": -0.08926065266132355
+      }
+    ],
+    "source_ablation_neighbors": {
+      "causal-representation": {
+        "by_omitted_source": {
+          "causal-representation": [
+            "concept-bottlenecks",
+            "continual-kg-embeddings",
+            "sparse-autoencoders"
+          ],
+          "causalvae": [
+            "concept-bottlenecks",
+            "continual-kg-embeddings",
+            "sparse-autoencoders"
+          ],
+          "invariance-limits": [
+            "concept-bottlenecks",
+            "sparse-autoencoders",
+            "continual-kg-embeddings"
+          ],
+          "weak-disentanglement": [
+            "concept-bottlenecks",
+            "continual-kg-embeddings",
+            "sparse-autoencoders"
+          ]
+        },
+        "full_neighbors": [
+          "concept-bottlenecks",
+          "continual-kg-embeddings",
+          "sparse-autoencoders"
+        ],
+        "mean_jaccard3": 1.0,
+        "unstable_neighbors": []
+      },
+      "concept-bottlenecks": {
+        "by_omitted_source": {
+          "cbm": [
+            "causal-representation",
+            "continual-kg-embeddings",
+            "graphrag"
+          ],
+          "cem": [
+            "causal-representation",
+            "continual-kg-embeddings",
+            "graphrag"
+          ],
+          "label-free-cbm": [
+            "causal-representation",
+            "continual-kg-embeddings",
+            "graphrag"
+          ],
+          "posthoc-cbm": [
+            "causal-representation",
+            "continual-kg-embeddings",
+            "graphrag"
+          ]
+        },
+        "full_neighbors": [
+          "causal-representation",
+          "continual-kg-embeddings",
+          "graphrag"
+        ],
+        "mean_jaccard3": 1.0,
+        "unstable_neighbors": []
+      },
+      "continual-kg-embeddings": {
+        "by_omitted_source": {
+          "continual-kge": [
+            "graphrag",
+            "concept-bottlenecks",
+            "causal-representation"
+          ],
+          "entity-interference": [
+            "graphrag",
+            "concept-bottlenecks",
+            "causal-representation"
+          ],
+          "incremental-distillation": [
+            "graphrag",
+            "concept-bottlenecks",
+            "causal-representation"
+          ],
+          "incremental-lora": [
+            "graphrag",
+            "concept-bottlenecks",
+            "causal-representation"
+          ]
+        },
+        "full_neighbors": [
+          "graphrag",
+          "concept-bottlenecks",
+          "causal-representation"
+        ],
+        "mean_jaccard3": 1.0,
+        "unstable_neighbors": []
+      },
+      "graphrag": {
+        "by_omitted_source": {
+          "global-graphrag": [
+            "continual-kg-embeddings",
+            "hypergraph-retrieval",
+            "concept-bottlenecks"
+          ],
+          "hipporag": [
+            "hypergraph-retrieval",
+            "continual-kg-embeddings",
+            "concept-bottlenecks"
+          ],
+          "kg2rag": [
+            "continual-kg-embeddings",
+            "concept-bottlenecks",
+            "hypergraph-retrieval"
+          ],
+          "lightrag": [
+            "hypergraph-retrieval",
+            "continual-kg-embeddings",
+            "concept-bottlenecks"
+          ]
+        },
+        "full_neighbors": [
+          "continual-kg-embeddings",
+          "hypergraph-retrieval",
+          "concept-bottlenecks"
+        ],
+        "mean_jaccard3": 1.0,
+        "unstable_neighbors": []
+      },
+      "hypergraph-retrieval": {
+        "by_omitted_source": {
+          "cross-granularity": [
+            "sparse-autoencoders",
+            "representation-engineering",
+            "graphrag"
+          ],
+          "hyper-rag": [
+            "graphrag",
+            "representation-engineering",
+            "sparse-autoencoders"
+          ],
+          "hypergraphrag": [
+            "representation-engineering",
+            "graphrag",
+            "sparse-autoencoders"
+          ],
+          "order-aware": [
+            "graphrag",
+            "representation-engineering",
+            "sparse-autoencoders"
+          ]
+        },
+        "full_neighbors": [
+          "graphrag",
+          "representation-engineering",
+          "sparse-autoencoders"
+        ],
+        "mean_jaccard3": 1.0,
+        "unstable_neighbors": []
+      },
+      "jepa": {
+        "by_omitted_source": {
+          "ami-paper": [
+            "representation-engineering",
+            "graphrag",
+            "sparse-autoencoders"
+          ],
+          "ijepa-code": [
+            "representation-engineering",
+            "concept-bottlenecks",
+            "graphrag"
+          ],
+          "ijepa-paper": [
+            "representation-engineering",
+            "concept-bottlenecks",
+            "graphrag"
+          ],
+          "slow-features-paper": [
+            "representation-engineering",
+            "continual-kg-embeddings",
+            "graphrag"
+          ],
+          "vjepa-paper": [
+            "representation-engineering",
+            "graphrag",
+            "concept-bottlenecks"
+          ],
+          "vjepa2-paper": [
+            "representation-engineering",
+            "graphrag",
+            "continual-kg-embeddings"
+          ]
+        },
+        "full_neighbors": [
+          "representation-engineering",
+          "graphrag",
+          "concept-bottlenecks"
+        ],
+        "mean_jaccard3": 0.75,
+        "unstable_neighbors": [
+          "concept-bottlenecks",
+          "continual-kg-embeddings",
+          "sparse-autoencoders"
+        ]
+      },
+      "representation-engineering": {
+        "by_omitted_source": {
+          "actadd": [
+            "hypergraph-retrieval",
+            "sparse-autoencoders",
+            "graphrag"
+          ],
+          "caa": [
+            "hypergraph-retrieval",
+            "sparse-autoencoders",
+            "graphrag"
+          ],
+          "iti": [
+            "hypergraph-retrieval",
+            "continual-kg-embeddings",
+            "graphrag"
+          ],
+          "repe": [
+            "hypergraph-retrieval",
+            "sparse-autoencoders",
+            "graphrag"
+          ]
+        },
+        "full_neighbors": [
+          "hypergraph-retrieval",
+          "sparse-autoencoders",
+          "graphrag"
+        ],
+        "mean_jaccard3": 0.875,
+        "unstable_neighbors": [
+          "continual-kg-embeddings",
+          "sparse-autoencoders"
+        ]
+      },
+      "sparse-autoencoders": {
+        "by_omitted_source": {
+          "sae-features": [
+            "hypergraph-retrieval",
+            "causal-representation",
+            "representation-engineering"
+          ],
+          "sae-scaling": [
+            "hypergraph-retrieval",
+            "causal-representation",
+            "representation-engineering"
+          ],
+          "scaling-monosemanticity": [
+            "hypergraph-retrieval",
+            "representation-engineering",
+            "causal-representation"
+          ],
+          "sparse-circuits": [
+            "hypergraph-retrieval",
+            "representation-engineering",
+            "causal-representation"
+          ]
+        },
+        "full_neighbors": [
+          "hypergraph-retrieval",
+          "representation-engineering",
+          "causal-representation"
+        ],
+        "mean_jaccard3": 1.0,
+        "unstable_neighbors": []
+      }
+    },
+    "source_additions": [
+      {
+        "idea_id": "causal-representation",
+        "passed": true,
+        "redundant_drift": 0.005274057388305664,
+        "substantive_drift": 0.014467239379882812
+      },
+      {
+        "idea_id": "concept-bottlenecks",
+        "passed": false,
+        "redundant_drift": 0.03621703386306763,
+        "substantive_drift": 0.034745752811431885
+      },
+      {
+        "idea_id": "continual-kg-embeddings",
+        "passed": false,
+        "redundant_drift": 0.02858823537826538,
+        "substantive_drift": 0.01758521795272827
+      },
+      {
+        "idea_id": "graphrag",
+        "passed": false,
+        "redundant_drift": 0.028667151927947998,
+        "substantive_drift": 0.022984623908996582
+      },
+      {
+        "idea_id": "hypergraph-retrieval",
+        "passed": true,
+        "redundant_drift": 0.011213362216949463,
+        "substantive_drift": 0.021377265453338623
+      },
+      {
+        "idea_id": "jepa",
+        "passed": true,
+        "redundant_drift": 0.007086634635925293,
+        "substantive_drift": 0.011047661304473877
+      },
+      {
+        "idea_id": "representation-engineering",
+        "passed": false,
+        "redundant_drift": 0.02146446704864502,
+        "substantive_drift": 0.019127488136291504
+      },
+      {
+        "idea_id": "sparse-autoencoders",
+        "passed": false,
+        "redundant_drift": 0.06583279371261597,
+        "substantive_drift": 0.04770541191101074
+      }
+    ]
+  },
+  "fidelity_status": "development_diagnostic_failed",
+  "masks": [
+    {
+      "context_source_ids": [
+        "causalvae",
+        "invariance-limits"
+      ],
+      "idea_id": "causal-representation",
+      "split": "train",
+      "target_source_id": "causal-representation"
+    },
+    {
+      "context_source_ids": [
+        "causal-representation",
+        "invariance-limits"
+      ],
+      "idea_id": "causal-representation",
+      "split": "train",
+      "target_source_id": "causalvae"
+    },
+    {
+      "context_source_ids": [
+        "causal-representation",
+        "causalvae"
+      ],
+      "idea_id": "causal-representation",
+      "split": "train",
+      "target_source_id": "invariance-limits"
+    },
+    {
+      "context_source_ids": [
+        "causal-representation",
+        "causalvae",
+        "invariance-limits"
+      ],
+      "idea_id": "causal-representation",
+      "split": "validation",
+      "target_source_id": "weak-disentanglement"
+    },
+    {
+      "context_source_ids": [
+        "label-free-cbm",
+        "posthoc-cbm"
+      ],
+      "idea_id": "concept-bottlenecks",
+      "split": "train",
+      "target_source_id": "cem"
+    },
+    {
+      "context_source_ids": [
+        "cem",
+        "posthoc-cbm"
+      ],
+      "idea_id": "concept-bottlenecks",
+      "split": "train",
+      "target_source_id": "label-free-cbm"
+    },
+    {
+      "context_source_ids": [
+        "cem",
+        "label-free-cbm"
+      ],
+      "idea_id": "concept-bottlenecks",
+      "split": "train",
+      "target_source_id": "posthoc-cbm"
+    },
+    {
+      "context_source_ids": [
+        "cem",
+        "label-free-cbm",
+        "posthoc-cbm"
+      ],
+      "idea_id": "concept-bottlenecks",
+      "split": "validation",
+      "target_source_id": "cbm"
+    },
+    {
+      "context_source_ids": [
+        "incremental-distillation",
+        "incremental-lora"
+      ],
+      "idea_id": "continual-kg-embeddings",
+      "split": "train",
+      "target_source_id": "entity-interference"
+    },
+    {
+      "context_source_ids": [
+        "entity-interference",
+        "incremental-lora"
+      ],
+      "idea_id": "continual-kg-embeddings",
+      "split": "train",
+      "target_source_id": "incremental-distillation"
+    },
+    {
+      "context_source_ids": [
+        "entity-interference",
+        "incremental-distillation"
+      ],
+      "idea_id": "continual-kg-embeddings",
+      "split": "train",
+      "target_source_id": "incremental-lora"
+    },
+    {
+      "context_source_ids": [
+        "entity-interference",
+        "incremental-distillation",
+        "incremental-lora"
+      ],
+      "idea_id": "continual-kg-embeddings",
+      "split": "validation",
+      "target_source_id": "continual-kge"
+    },
+    {
+      "context_source_ids": [
+        "hipporag",
+        "lightrag"
+      ],
+      "idea_id": "graphrag",
+      "split": "train",
+      "target_source_id": "global-graphrag"
+    },
+    {
+      "context_source_ids": [
+        "global-graphrag",
+        "lightrag"
+      ],
+      "idea_id": "graphrag",
+      "split": "train",
+      "target_source_id": "hipporag"
+    },
+    {
+      "context_source_ids": [
+        "global-graphrag",
+        "hipporag"
+      ],
+      "idea_id": "graphrag",
+      "split": "train",
+      "target_source_id": "lightrag"
+    },
+    {
+      "context_source_ids": [
+        "global-graphrag",
+        "hipporag",
+        "lightrag"
+      ],
+      "idea_id": "graphrag",
+      "split": "validation",
+      "target_source_id": "kg2rag"
+    },
+    {
+      "context_source_ids": [
+        "hypergraphrag",
+        "order-aware"
+      ],
+      "idea_id": "hypergraph-retrieval",
+      "split": "train",
+      "target_source_id": "hyper-rag"
+    },
+    {
+      "context_source_ids": [
+        "hyper-rag",
+        "order-aware"
+      ],
+      "idea_id": "hypergraph-retrieval",
+      "split": "train",
+      "target_source_id": "hypergraphrag"
+    },
+    {
+      "context_source_ids": [
+        "hyper-rag",
+        "hypergraphrag"
+      ],
+      "idea_id": "hypergraph-retrieval",
+      "split": "train",
+      "target_source_id": "order-aware"
+    },
+    {
+      "context_source_ids": [
+        "hyper-rag",
+        "hypergraphrag",
+        "order-aware"
+      ],
+      "idea_id": "hypergraph-retrieval",
+      "split": "validation",
+      "target_source_id": "cross-granularity"
+    },
+    {
+      "context_source_ids": [
+        "ijepa-code",
+        "ijepa-paper",
+        "slow-features-paper",
+        "vjepa-paper"
+      ],
+      "idea_id": "jepa",
+      "split": "train",
+      "target_source_id": "ami-paper"
+    },
+    {
+      "context_source_ids": [
+        "ami-paper",
+        "ijepa-paper",
+        "slow-features-paper",
+        "vjepa-paper"
+      ],
+      "idea_id": "jepa",
+      "split": "train",
+      "target_source_id": "ijepa-code"
+    },
+    {
+      "context_source_ids": [
+        "ami-paper",
+        "ijepa-code",
+        "slow-features-paper",
+        "vjepa-paper"
+      ],
+      "idea_id": "jepa",
+      "split": "train",
+      "target_source_id": "ijepa-paper"
+    },
+    {
+      "context_source_ids": [
+        "ami-paper",
+        "ijepa-code",
+        "ijepa-paper",
+        "vjepa-paper"
+      ],
+      "idea_id": "jepa",
+      "split": "train",
+      "target_source_id": "slow-features-paper"
+    },
+    {
+      "context_source_ids": [
+        "ami-paper",
+        "ijepa-code",
+        "ijepa-paper",
+        "slow-features-paper"
+      ],
+      "idea_id": "jepa",
+      "split": "train",
+      "target_source_id": "vjepa-paper"
+    },
+    {
+      "context_source_ids": [
+        "ami-paper",
+        "ijepa-code",
+        "ijepa-paper",
+        "slow-features-paper",
+        "vjepa-paper"
+      ],
+      "idea_id": "jepa",
+      "split": "validation",
+      "target_source_id": "vjepa2-paper"
+    },
+    {
+      "context_source_ids": [
+        "caa",
+        "repe"
+      ],
+      "idea_id": "representation-engineering",
+      "split": "train",
+      "target_source_id": "actadd"
+    },
+    {
+      "context_source_ids": [
+        "actadd",
+        "repe"
+      ],
+      "idea_id": "representation-engineering",
+      "split": "train",
+      "target_source_id": "caa"
+    },
+    {
+      "context_source_ids": [
+        "actadd",
+        "caa"
+      ],
+      "idea_id": "representation-engineering",
+      "split": "train",
+      "target_source_id": "repe"
+    },
+    {
+      "context_source_ids": [
+        "actadd",
+        "caa",
+        "repe"
+      ],
+      "idea_id": "representation-engineering",
+      "split": "validation",
+      "target_source_id": "iti"
+    },
+    {
+      "context_source_ids": [
+        "scaling-monosemanticity",
+        "sparse-circuits"
+      ],
+      "idea_id": "sparse-autoencoders",
+      "split": "train",
+      "target_source_id": "sae-features"
+    },
+    {
+      "context_source_ids": [
+        "sae-features",
+        "sparse-circuits"
+      ],
+      "idea_id": "sparse-autoencoders",
+      "split": "train",
+      "target_source_id": "scaling-monosemanticity"
+    },
+    {
+      "context_source_ids": [
+        "sae-features",
+        "scaling-monosemanticity"
+      ],
+      "idea_id": "sparse-autoencoders",
+      "split": "train",
+      "target_source_id": "sparse-circuits"
+    },
+    {
+      "context_source_ids": [
+        "sae-features",
+        "scaling-monosemanticity",
+        "sparse-circuits"
+      ],
+      "idea_id": "sparse-autoencoders",
+      "split": "validation",
+      "target_source_id": "sae-scaling"
+    }
+  ],
+  "p1_experiment_metrics": {
+    "acceptance_passed": true,
+    "cross_idea_similarity": -0.05964161725372948,
+    "effective_rank": 14.672595977783203,
+    "ema_delta": 15.321481704711914,
+    "fidelity_confusion_accuracy": 0.8823529411764706,
+    "fidelity_development_diagnostic_passed": false,
+    "fidelity_evidence_ndcg5": 0.6373142991176326,
+    "fidelity_evidence_recall5": 0.6666666666666666,
+    "fidelity_evidence_type_floor": 0.5,
+    "fidelity_identity_accuracy": 0.9166666666666666,
+    "fidelity_provenance_coverage": 1.0,
+    "fidelity_relationship_accuracy": 1.0,
+    "fidelity_source_ablation_neighbor_jaccard3_floor": 0.75,
+    "fidelity_source_addition_accuracy": 0.375,
+    "finite_losses": true,
+    "mean_hashing_evidence_ndcg5": 0.7745736471058318,
+    "mean_hashing_evidence_recall5": 0.8819444444444445,
+    "mean_hashing_identity_accuracy": 0.9583333333333334,
+    "mean_hashing_prediction_cosine_error": 0.8535328507423401,
+    "mean_hashing_retrieval_mrr": 0.71875,
+    "mean_hashing_retrieval_top1": 0.5,
+    "mean_hashing_source_stability": 0.927542977473315,
+    "prediction_beats_mean_hashing": true,
+    "retrieval_beats_mean_hashing": true,
+    "same_idea_similarity": 0.5918430398430741,
+    "stability_matches_mean_hashing": true,
+    "stop_rule_passed": true,
+    "target_has_grad": false,
+    "target_variance": 0.01400560513138771,
+    "train_final_loss": 7.880130578996614e-05,
+    "train_final_retrieval_loss": 0.0,
+    "train_initial_loss": 0.007568999193608761,
+    "train_initial_retrieval_loss": 0.0988171249628067,
+    "trained_prediction_cosine_error": 0.6838006377220154,
+    "trained_retrieval_mrr": 0.7604166666666666,
+    "trained_retrieval_top1": 0.625,
+    "trained_source_stability": 0.9850952555151546,
+    "type_only_prediction_cosine_error": 0.9175862669944763,
+    "type_only_validation_loss": 0.007168641313910484,
+    "untrained_prediction_cosine_error": 0.9689620137214661,
+    "untrained_validation_loss": 0.007570015732198954,
+    "validation_loss": 0.0053421915508806705
+  },
+  "protocol": {
+    "digest": "1e6689b5c8fcdc983dba826233bd64758ea68cc4e4354d5428f90af11b75ec64",
+    "version": "1"
+  },
+  "seeds": {
+    "initialization": 7,
+    "split": 7
+  }
+}

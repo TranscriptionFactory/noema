@@ -28,7 +28,7 @@ The committed corpus contains source-grounded cards for eight scientific ideas. 
 uv run --extra jepa noema jepa-idea --corpus data/ideas --idea jepa --output artifacts/jepa_idea
 ```
 
-`ideas.json` is a sidecar experiment artifact. Its learned vectors are not written to `MemoryGraph.Node.embedding`, whose query vectors remain in the hashing space.
+`ideas.json` now versions each vector with its complete typed claim/evidence bundle, sources, model, corpus, and fidelity protocol; `evaluation.json` records masks, metrics, audit results, and unstable neighbors. The current development diagnostic fails the frozen fidelity gate, so P2 remains blocked. Learned vectors are not written to `MemoryGraph.Node.embedding`, whose query vectors remain in the hashing space.
 
 Current prototype is local + dependency-free for Python core: typed nodes/edges/hyperedges, deterministic toy embeddings, hybrid vector+graph retrieval, temporal/provenance metadata, contradiction-aware message passing, and HTML/DOT/JSON visualization. The optional `ui/` Vite app ports the codebase-memory-mcp graph UI pattern for a React Three.js 3D view powered by `noema.layout3d`.
 

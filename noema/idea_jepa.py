@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import math
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
@@ -19,6 +21,9 @@ OBSERVATION_TYPES = (
     "Extension",
     "OpenQuestion",
 )
+OBSERVATION_RELATIONS = ("supports", "contradicts", "qualifies", "neutral")
+ARTIFACT_VERSION = 1
+MODEL_ARCHITECTURE = "hashing-1024-linear-128"
 
 
 @dataclass(frozen=True)
@@ -31,9 +36,11 @@ class IdeaSource:
 
 @dataclass(frozen=True)
 class Observation:
+    id: str
     idea_id: str
     source_id: str
     type: str
+    relation: str
     text: str
     section: str
     locator: str
@@ -60,6 +67,14 @@ class IdeaJEPAResult:
     output: Path
     metrics: dict[str, float | bool]
     acceptance_passed: bool
+    fidelity_status: str
+
+
+@dataclass(frozen=True)
+class FidelityProtocol:
+    version: str
+    digest: str
+    payload: dict[str, object]
 
 
 def load_corpus(
@@ -125,6 +140,168 @@ def corpus_digest(bundles: tuple[IdeaBundle, ...], **kwargs: object) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def audit_corpus(bundles: tuple[IdeaBundle, ...], **kwargs: object) -> dict[str, object]:
+    """Summarize measurable corpus coverage without inventing semantic judgments."""
+    _reject_options(kwargs)
+    ideas: dict[str, object] = {}
+    for bundle in bundles:
+        type_counts = Counter(card.type for card in bundle.observations)
+        relation_counts = Counter(card.relation for card in bundle.observations)
+        ideas[bundle.id] = {
+            "sources": len(bundle.sources),
+            "observations": len(bundle.observations),
+            "type_counts": {name: type_counts[name] for name in OBSERVATION_TYPES},
+            "relation_counts": {name: relation_counts[name] for name in OBSERVATION_RELATIONS},
+            "missing_types": [name for name in OBSERVATION_TYPES if not type_counts[name]],
+            "source_kinds": dict(sorted(Counter(source.kind for source in bundle.sources).items())),
+        }
+    return {
+        "corpus_digest": corpus_digest(bundles),
+        "ideas": len(bundles),
+        "sources": sum(len(bundle.sources) for bundle in bundles),
+        "observations": sum(len(bundle.observations) for bundle in bundles),
+        "provenance_complete": all(
+            card.section and card.locator and next(source for source in bundle.sources if source.id == card.source_id).revision
+            for bundle in bundles
+            for card in bundle.observations
+        ),
+        "per_idea": ideas,
+    }
+
+
+def load_fidelity_protocol(
+    path: str | Path, bundles: tuple[IdeaBundle, ...], **kwargs: object
+) -> FidelityProtocol:
+    """Load and validate the frozen fidelity-evaluation inputs."""
+    _reject_options(kwargs)
+    path = Path(path)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"invalid fidelity protocol {path}: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise ValueError(f"fidelity protocol must be an object: {path}")
+    _require_keys(
+        payload,
+        {
+            "version",
+            "state",
+            "suites",
+            "thresholds",
+            "identity_queries",
+            "evidence_queries",
+            "relationship_trials",
+            "source_additions",
+        },
+        path,
+    )
+    version = _text(payload["version"], "version", path)
+    _text(payload["state"], "state", path)
+    if version != "1":
+        raise ValueError(f"unsupported fidelity protocol version: {version}")
+    idea_ids = {bundle.id for bundle in bundles}
+    card_ids = {bundle.id: {card.id for card in bundle.observations} for bundle in bundles}
+    source_ids = {bundle.id: {source.id for source in bundle.sources} for bundle in bundles}
+    suites = payload["suites"]
+    if not isinstance(suites, dict) or set(suites) != {"smoke", "development", "final"}:
+        raise ValueError("protocol suites must be exactly smoke, development, and final")
+    for name, suite in suites.items():
+        if not isinstance(suite, dict) or set(suite) != {"split_seeds", "init_seeds"}:
+            raise ValueError(f"invalid {name} suite")
+        if not all(
+            isinstance(suite[key], list) and suite[key] and all(isinstance(seed, int) for seed in suite[key])
+            for key in ("split_seeds", "init_seeds")
+        ):
+            raise ValueError(f"{name} suite seeds must be integers")
+    development_splits = set(suites["development"]["split_seeds"])
+    final_splits = set(suites["final"]["split_seeds"])
+    if not development_splits or not final_splits or development_splits & final_splits:
+        raise ValueError("development and final split seeds must be nonempty and disjoint")
+
+    identity_queries = payload["identity_queries"]
+    if not isinstance(identity_queries, list):
+        raise ValueError("identity_queries must be a list")
+    identity_counts = Counter()
+    for query in identity_queries:
+        if not isinstance(query, dict) or set(query) != {"id", "idea_id", "text", "confusion_ids"}:
+            raise ValueError("invalid identity query")
+        idea_id = _text(query["idea_id"], "identity_query.idea_id", path)
+        if idea_id not in idea_ids:
+            raise ValueError(f"unknown identity-query idea: {idea_id}")
+        if not isinstance(query["confusion_ids"], list) or not set(query["confusion_ids"]) <= idea_ids - {idea_id}:
+            raise ValueError(f"invalid confusion IDs for identity query {query['id']}")
+        _text(query["id"], "identity_query.id", path)
+        _text(query["text"], "identity_query.text", path)
+        identity_counts[idea_id] += 1
+    if any(identity_counts[idea_id] < 3 for idea_id in idea_ids):
+        raise ValueError("protocol requires at least three identity queries per idea")
+
+    evidence_queries = payload["evidence_queries"]
+    if not isinstance(evidence_queries, list) or len(evidence_queries) < 24:
+        raise ValueError("protocol requires at least 24 evidence queries")
+    for query in evidence_queries:
+        if not isinstance(query, dict) or set(query) != {"id", "idea_id", "type", "text", "relevant_card_ids"}:
+            raise ValueError("invalid evidence query")
+        idea_id = _text(query["idea_id"], "evidence_query.idea_id", path)
+        relevant = query["relevant_card_ids"]
+        if idea_id not in idea_ids or query["type"] not in OBSERVATION_TYPES:
+            raise ValueError(f"invalid evidence query idea/type: {query.get('id')}")
+        if not isinstance(relevant, list) or not relevant or not set(relevant) <= card_ids[idea_id]:
+            raise ValueError(f"invalid relevant cards for evidence query {query.get('id')}")
+        _text(query["id"], "evidence_query.id", path)
+        _text(query["text"], "evidence_query.text", path)
+    if {query["type"] for query in evidence_queries} != set(OBSERVATION_TYPES):
+        raise ValueError("protocol evidence queries must cover every observation type")
+
+    thresholds = payload["thresholds"]
+    if not isinstance(thresholds, dict) or not thresholds or not all(
+        isinstance(value, (int, float)) and 0 <= value <= 1 for value in thresholds.values()
+    ):
+        raise ValueError("protocol thresholds must be numeric values from zero to one")
+    trials = payload["relationship_trials"]
+    if not isinstance(trials, list) or not trials:
+        raise ValueError("protocol requires relationship trials")
+    all_source_ids = set().union(*source_ids.values())
+    for trial in trials:
+        if not isinstance(trial, dict) or set(trial) != {
+            "id",
+            "related_pair",
+            "unrelated_pair",
+            "rationale",
+            "source_ids",
+        }:
+            raise ValueError("invalid relationship trial")
+        pairs = (trial["related_pair"], trial["unrelated_pair"])
+        if any(not isinstance(pair, list) or len(pair) != 2 or not set(pair) <= idea_ids for pair in pairs):
+            raise ValueError(f"invalid relationship pair: {trial.get('id')}")
+        if not isinstance(trial["source_ids"], list) or not set(trial["source_ids"]) <= all_source_ids:
+            raise ValueError(f"invalid relationship sources: {trial.get('id')}")
+        _text(trial["id"], "relationship_trial.id", path)
+        _text(trial["rationale"], "relationship_trial.rationale", path)
+
+    additions = payload["source_additions"]
+    if not isinstance(additions, list) or {item.get("idea_id") for item in additions if isinstance(item, dict)} != idea_ids:
+        raise ValueError("protocol requires one source-addition fixture per idea")
+    for item in additions:
+        if not isinstance(item, dict):
+            raise ValueError("invalid source-addition fixture")
+        if set(item) != {
+            "idea_id",
+            "base_source_ids",
+            "redundant_source_id",
+            "substantive_source_id",
+            "rationale",
+        }:
+            raise ValueError("invalid source-addition fixture")
+        selected = {*item["base_source_ids"], item["redundant_source_id"], item["substantive_source_id"]}
+        if selected != source_ids[item["idea_id"]]:
+            raise ValueError(f"source-addition fixture must partition {item['idea_id']} sources")
+        _text(item["rationale"], "source_addition.rationale", path)
+
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return FidelityProtocol(version, digest, payload)
+
+
 def observation_features(
     observations: tuple[Observation, ...], *, dim: int = 1024, **kwargs: object
 ) -> tuple[tuple[float, ...], ...]:
@@ -139,13 +316,20 @@ def run_idea_jepa(
     *,
     idea: str = "jepa",
     steps: int = 300,
-    seed: int = 7,
+    split_seed: int = 7,
+    init_seed: int = 7,
+    seed: int | None = None,
+    protocol: str | Path | None = None,
     **kwargs: object,
 ) -> IdeaJEPAResult:
     """Train the minimal hashing-feature idea JEPA and write diagnostics."""
     _reject_options(kwargs)
     if steps < 1:
         raise ValueError("steps must be positive")
+    if seed is not None:
+        if split_seed != 7 or init_seed != 7:
+            raise ValueError("seed cannot be combined with split_seed or init_seed")
+        split_seed = init_seed = seed
     try:
         import torch
         from torch import nn
@@ -156,13 +340,14 @@ def run_idea_jepa(
         raise
 
     bundles = load_corpus(corpus)
+    fidelity_protocol = load_fidelity_protocol(protocol, bundles) if protocol is not None else None
     selected = next((bundle for bundle in bundles if bundle.id == idea), None)
     if selected is None:
         raise ValueError(f"unknown idea: {idea}")
-    masks = source_masks(bundles, seed=seed)
+    masks = source_masks(bundles, seed=split_seed)
     digest = corpus_digest(bundles)
     type_index = {name: index for index, name in enumerate(OBSERVATION_TYPES)}
-    torch.manual_seed(seed)
+    torch.manual_seed(init_seed)
     torch.use_deterministic_algorithms(True)
     torch.set_num_threads(1)
 
@@ -312,6 +497,47 @@ def run_idea_jepa(
         torch,
         functional,
     )
+    fidelity_details: dict[str, object] = {}
+    if fidelity_protocol:
+        fidelity_metrics, fidelity_details = _evaluate_fidelity_protocol(
+            bundles,
+            feature_map,
+            context_encoder,
+            idea_vectors,
+            fidelity_protocol,
+            torch,
+            functional,
+        )
+        metrics.update(fidelity_metrics)
+    neighbor_details = _source_ablation_neighbors(
+        bundles, feature_map, context_encoder, idea_vectors, torch, functional
+    )
+    metrics["fidelity_source_ablation_neighbor_jaccard3_floor"] = min(
+        details["mean_jaccard3"] for details in neighbor_details.values()
+    )
+    fidelity_details["source_ablation_neighbors"] = neighbor_details
+    fidelity_status = "not_evaluated"
+    if fidelity_protocol:
+        thresholds = fidelity_protocol.payload["thresholds"]
+        metrics["fidelity_development_diagnostic_passed"] = bool(
+            metrics["fidelity_identity_accuracy"] >= thresholds["identity_macro_accuracy"]
+            and metrics["fidelity_identity_accuracy"] > metrics["mean_hashing_identity_accuracy"]
+            and metrics["fidelity_confusion_accuracy"] >= thresholds["confusion_pair_accuracy"]
+            and metrics["fidelity_evidence_ndcg5"]
+            >= metrics["mean_hashing_evidence_ndcg5"] + thresholds["evidence_ndcg5_delta"]
+            and metrics["fidelity_evidence_recall5"] >= thresholds["evidence_recall5_macro"]
+            and metrics["fidelity_evidence_type_floor"] >= thresholds["evidence_recall5_type_floor"]
+            and metrics["fidelity_relationship_accuracy"] >= thresholds["relationship_ordering_accuracy"]
+            and metrics["fidelity_source_addition_accuracy"] == 1
+            and metrics["fidelity_source_ablation_neighbor_jaccard3_floor"]
+            >= thresholds["neighbor_jaccard3_floor"]
+            and metrics["fidelity_provenance_coverage"] == 1
+        )
+        fidelity_status = (
+            "development_diagnostic_passed"
+            if metrics["fidelity_development_diagnostic_passed"]
+            else "development_diagnostic_failed"
+        )
     metrics["train_initial_loss"] = losses[0]
     metrics["train_final_loss"] = losses[-1]
     metrics["train_initial_retrieval_loss"] = retrieval_losses[0]
@@ -351,30 +577,78 @@ def run_idea_jepa(
         "predictor": predictor.state_dict(),
         "target_encoder": target_encoder.state_dict(),
         "type_only_predictor": type_only.state_dict(),
-        "seed": seed,
+        "artifact_version": ARTIFACT_VERSION,
+        "architecture": MODEL_ARCHITECTURE,
+        "split_seed": split_seed,
+        "init_seed": init_seed,
         "steps": steps,
         "corpus_digest": digest,
+        "evaluation_protocol": (
+            {"version": fidelity_protocol.version, "digest": fidelity_protocol.digest}
+            if fidelity_protocol
+            else None
+        ),
         "metrics": metrics,
     }
-    torch.save(checkpoint, output / "model.pt")
     ideas_payload = {
-        "model": {"architecture": "hashing-1024-linear-128", "seed": seed, "steps": steps, "corpus_digest": digest},
+        "artifact_version": ARTIFACT_VERSION,
+        "model": {
+            "architecture": MODEL_ARCHITECTURE,
+            "split_seed": split_seed,
+            "init_seed": init_seed,
+            "steps": steps,
+        },
+        "corpus": {"digest": digest},
+        "evaluation": (
+            {"protocol_version": fidelity_protocol.version, "protocol_digest": fidelity_protocol.digest}
+            if fidelity_protocol
+            else {"protocol_version": None, "protocol_digest": None}
+        ),
         "ideas": {
             bundle.id: {
                 "title": bundle.title,
                 "vector": [round(value, 9) for value in idea_vectors[bundle.id].tolist()],
-                "sources": [source.url for source in bundle.sources],
+                "sources": [source.__dict__ for source in bundle.sources],
+                "observations": [_observation_payload(card) for card in bundle.observations],
+                "known_limitations": [card.id for card in bundle.observations if card.type == "Limitation"],
+                "contradictions": [card.id for card in bundle.observations if card.relation == "contradicts"],
+                "neighbors": neighbor_details[bundle.id]["full_neighbors"],
+                "unstable_neighbors": neighbor_details[bundle.id]["unstable_neighbors"],
             }
             for bundle in bundles
         },
     }
+    ideas_payload["artifact_id"] = hashlib.sha256(
+        json.dumps(ideas_payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    checkpoint["artifact_id"] = ideas_payload["artifact_id"]
+    torch.save(checkpoint, output / "model.pt")
     (output / "ideas.json").write_text(
         json.dumps(ideas_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    evaluation_payload = {
+        "artifact_version": ARTIFACT_VERSION,
+        "artifact_id": ideas_payload["artifact_id"],
+        "corpus_digest": digest,
+        "protocol": (
+            {"version": fidelity_protocol.version, "digest": fidelity_protocol.digest}
+            if fidelity_protocol
+            else None
+        ),
+        "seeds": {"split": split_seed, "initialization": init_seed},
+        "masks": [mask.__dict__ for mask in masks],
+        "corpus_audit": audit_corpus(bundles),
+        "p1_experiment_metrics": metrics,
+        "fidelity_diagnostics": fidelity_details,
+        "fidelity_status": fidelity_status,
+    }
+    (output / "evaluation.json").write_text(
+        json.dumps(evaluation_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     (output / "jepa.html").write_text(
         _render_idea_html(selected, masks, metrics, points, idea_edges, nearest, acceptance, digest), encoding="utf-8"
     )
-    return IdeaJEPAResult(output, metrics, acceptance)
+    return IdeaJEPAResult(output, metrics, acceptance, fidelity_status)
 
 
 def _evaluate_idea_jepa(
@@ -546,6 +820,233 @@ def _evaluate_idea_jepa(
     return metrics, idea_vectors, points, idea_edges, nearest
 
 
+def _source_ablation_neighbors(
+    bundles,
+    feature_map,
+    context_encoder,
+    idea_vectors,
+    torch,
+    functional,
+):
+    """Record neighbors that change when one source is omitted."""
+    idea_ids = [bundle.id for bundle in bundles]
+
+    def nearest(idea_id, vector):
+        return [
+            candidate
+            for _, candidate in sorted(
+                (
+                    (
+                        functional.cosine_similarity(vector[None], idea_vectors[candidate][None]).item(),
+                        candidate,
+                    )
+                    for candidate in idea_ids
+                    if candidate != idea_id
+                ),
+                reverse=True,
+            )[:3]
+        ]
+
+    details = {}
+    with torch.no_grad():
+        for bundle in bundles:
+            full = nearest(bundle.id, idea_vectors[bundle.id])
+            variants = {}
+            jaccards = []
+            unstable = set()
+            for omitted in bundle.sources:
+                features = torch.cat(
+                    tuple(
+                        feature_map[bundle.id, source.id]
+                        for source in bundle.sources
+                        if source.id != omitted.id
+                    )
+                )
+                neighbors = nearest(bundle.id, context_encoder(features).mean(dim=0))
+                variants[omitted.id] = neighbors
+                jaccards.append(len(set(full) & set(neighbors)) / len(set(full) | set(neighbors)))
+                unstable.update(set(full) ^ set(neighbors))
+            details[bundle.id] = {
+                "full_neighbors": full,
+                "mean_jaccard3": sum(jaccards) / len(jaccards),
+                "unstable_neighbors": sorted(unstable),
+                "by_omitted_source": variants,
+            }
+    return details
+
+
+def _evaluate_fidelity_protocol(
+    bundles,
+    feature_map,
+    context_encoder,
+    idea_vectors,
+    protocol,
+    torch,
+    functional,
+):
+    """Evaluate frozen semantic inputs for one development run."""
+    idea_ids = [bundle.id for bundle in bundles]
+    cards_by_idea = {bundle.id: bundle.observations for bundle in bundles}
+    card_vectors = {}
+    hash_card_vectors = {}
+    with torch.no_grad():
+        for bundle in bundles:
+            for source in bundle.sources:
+                cards = tuple(card for card in bundle.observations if card.source_id == source.id)
+                hashes = feature_map[bundle.id, source.id]
+                for index, card in enumerate(cards):
+                    hash_card_vectors[card.id] = hashes[index]
+                    card_vectors[card.id] = context_encoder(hashes[index])
+        hash_idea_vectors = {
+            bundle.id: torch.cat(tuple(feature_map[bundle.id, source.id] for source in bundle.sources)).mean(dim=0)
+            for bundle in bundles
+        }
+
+        identity_rows = []
+        for query in protocol.payload["identity_queries"]:
+            query_hash = torch.tensor(embed_text(query["text"], dim=1024), dtype=torch.float32)
+            query_vector = context_encoder(query_hash)
+            learned_scores = [
+                functional.cosine_similarity(query_vector[None], idea_vectors[idea_id][None]).item()
+                for idea_id in idea_ids
+            ]
+            hash_scores = [
+                functional.cosine_similarity(query_hash[None], hash_idea_vectors[idea_id][None]).item()
+                for idea_id in idea_ids
+            ]
+            expected = query["idea_id"]
+            confusion = query["confusion_ids"]
+            expected_index = idea_ids.index(expected)
+            identity_rows.append(
+                {
+                    "id": query["id"],
+                    "idea_id": expected,
+                    "trained_rank": _rank(idea_ids, learned_scores, expected),
+                    "mean_hashing_rank": _rank(idea_ids, hash_scores, expected),
+                    "confusion_passed": not confusion
+                    or learned_scores[expected_index] > max(learned_scores[idea_ids.index(item)] for item in confusion),
+                }
+            )
+
+        evidence_rows = []
+        for query in protocol.payload["evidence_queries"]:
+            query_hash = torch.tensor(embed_text(query["text"], dim=1024), dtype=torch.float32)
+            query_vector = context_encoder(query_hash)
+            cards = cards_by_idea[query["idea_id"]]
+            relevant = set(query["relevant_card_ids"])
+            learned_order = sorted(
+                cards,
+                key=lambda card: functional.cosine_similarity(
+                    query_vector[None], card_vectors[card.id][None]
+                ).item(),
+                reverse=True,
+            )
+            hash_order = sorted(
+                cards,
+                key=lambda card: functional.cosine_similarity(
+                    query_hash[None], hash_card_vectors[card.id][None]
+                ).item(),
+                reverse=True,
+            )
+            ideal = sum(1 / math.log2(index + 2) for index in range(min(5, len(relevant))))
+
+            def scores(order):
+                top = order[:5]
+                recall = len(relevant & {card.id for card in top}) / len(relevant)
+                dcg = sum(1 / math.log2(index + 2) for index, card in enumerate(top) if card.id in relevant)
+                return recall, dcg / ideal
+
+            learned_recall, learned_ndcg = scores(learned_order)
+            hash_recall, hash_ndcg = scores(hash_order)
+            evidence_rows.append(
+                {
+                    "id": query["id"],
+                    "idea_id": query["idea_id"],
+                    "type": query["type"],
+                    "trained_recall5": learned_recall,
+                    "mean_hashing_recall5": hash_recall,
+                    "trained_ndcg5": learned_ndcg,
+                    "mean_hashing_ndcg5": hash_ndcg,
+                    "trained_card_ids": [card.id for card in learned_order[:5]],
+                }
+            )
+
+        relationship_rows = []
+        for trial in protocol.payload["relationship_trials"]:
+            related = trial["related_pair"]
+            unrelated = trial["unrelated_pair"]
+            related_similarity = functional.cosine_similarity(
+                idea_vectors[related[0]][None], idea_vectors[related[1]][None]
+            ).item()
+            unrelated_similarity = functional.cosine_similarity(
+                idea_vectors[unrelated[0]][None], idea_vectors[unrelated[1]][None]
+            ).item()
+            relationship_rows.append(
+                {
+                    "id": trial["id"],
+                    "related_similarity": related_similarity,
+                    "unrelated_similarity": unrelated_similarity,
+                    "passed": related_similarity > unrelated_similarity,
+                }
+            )
+
+        addition_rows = []
+        for fixture in protocol.payload["source_additions"]:
+            idea_id = fixture["idea_id"]
+
+            def latent(source_ids):
+                features = torch.cat(tuple(feature_map[idea_id, source_id] for source_id in source_ids))
+                return context_encoder(features).mean(dim=0)
+
+            base_ids = fixture["base_source_ids"]
+            base = latent(base_ids)
+            redundant = latent([*base_ids, fixture["redundant_source_id"]])
+            substantive = latent([*base_ids, fixture["substantive_source_id"]])
+            redundant_drift = 1 - functional.cosine_similarity(base[None], redundant[None]).item()
+            substantive_drift = 1 - functional.cosine_similarity(base[None], substantive[None]).item()
+            addition_rows.append(
+                {
+                    "idea_id": idea_id,
+                    "redundant_drift": redundant_drift,
+                    "substantive_drift": substantive_drift,
+                    "passed": substantive_drift > redundant_drift,
+                }
+            )
+
+    confusion_ids = {
+        query["id"] for query in protocol.payload["identity_queries"] if query["confusion_ids"]
+    }
+    confusion_rows = [row for row in identity_rows if row["id"] in confusion_ids]
+    type_recalls = {
+        name: sum(row["trained_recall5"] for row in evidence_rows if row["type"] == name)
+        / sum(row["type"] == name for row in evidence_rows)
+        for name in {row["type"] for row in evidence_rows}
+    }
+    metrics = {
+        "fidelity_identity_accuracy": sum(row["trained_rank"] == 1 for row in identity_rows) / len(identity_rows),
+        "mean_hashing_identity_accuracy": sum(row["mean_hashing_rank"] == 1 for row in identity_rows)
+        / len(identity_rows),
+        "fidelity_confusion_accuracy": sum(row["confusion_passed"] for row in confusion_rows) / len(confusion_rows),
+        "fidelity_evidence_recall5": sum(row["trained_recall5"] for row in evidence_rows) / len(evidence_rows),
+        "mean_hashing_evidence_recall5": sum(row["mean_hashing_recall5"] for row in evidence_rows)
+        / len(evidence_rows),
+        "fidelity_evidence_ndcg5": sum(row["trained_ndcg5"] for row in evidence_rows) / len(evidence_rows),
+        "mean_hashing_evidence_ndcg5": sum(row["mean_hashing_ndcg5"] for row in evidence_rows)
+        / len(evidence_rows),
+        "fidelity_evidence_type_floor": min(type_recalls.values()),
+        "fidelity_relationship_accuracy": sum(row["passed"] for row in relationship_rows) / len(relationship_rows),
+        "fidelity_source_addition_accuracy": sum(row["passed"] for row in addition_rows) / len(addition_rows),
+        "fidelity_provenance_coverage": 1.0,
+    }
+    return metrics, {
+        "identity_queries": identity_rows,
+        "evidence_queries": evidence_rows,
+        "evidence_recall5_by_type": type_recalls,
+        "relationship_trials": relationship_rows,
+        "source_additions": addition_rows,
+    }
+
+
 def _rank(candidate_ids: list[str], scores: list[float], expected: str) -> int:
     ordered = sorted(zip(scores, candidate_ids), key=lambda item: (-item[0], item[1]))
     return next(index for index, (_, idea_id) in enumerate(ordered, 1) if idea_id == expected)
@@ -644,6 +1145,18 @@ a{{color:#7dd3fc}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minm
 </body></html>"""
 
 
+def _observation_payload(card: Observation) -> dict[str, object]:
+    return {
+        "id": card.id,
+        "idea_id": card.idea_id,
+        "source_id": card.source_id,
+        "type": card.type,
+        "relation": card.relation,
+        "text": card.text,
+        "provenance": {"section": card.section, "locator": card.locator},
+    }
+
+
 def _load_bundle(path: Path, min_sources: int, min_observations: int) -> IdeaBundle:
     manifest_path = path / "manifest.json"
     observations_path = path / "observations.jsonl"
@@ -681,6 +1194,9 @@ def _load_bundle(path: Path, min_sources: int, min_observations: int) -> IdeaBun
         observations.append(_load_observation(value, idea_id, set(source_ids), observations_path, line_number))
     if len(observations) < min_observations:
         raise ValueError(f"{idea_id} requires at least {min_observations} observations; found {len(observations)}")
+    observation_ids = [observation.id for observation in observations]
+    if len(observation_ids) != len(set(observation_ids)):
+        raise ValueError(f"{idea_id} observation IDs must be unique")
     observed_sources = {observation.source_id for observation in observations}
     missing = set(source_ids) - observed_sources
     if missing:
@@ -711,15 +1227,22 @@ def _load_observation(
 ) -> Observation:
     if not isinstance(value, dict):
         raise ValueError(f"observation must be an object at {path}:{line_number}")
-    _require_keys(value, {"idea_id", "source_id", "type", "text", "provenance"}, path, line_number)
+    _require_keys(
+        value,
+        {"id", "idea_id", "source_id", "type", "relation", "text", "provenance"},
+        path,
+        line_number,
+    )
     provenance = value["provenance"]
     if not isinstance(provenance, dict):
         raise ValueError(f"provenance must be an object at {path}:{line_number}")
     _require_keys(provenance, {"section", "locator"}, path, line_number)
     observation = Observation(
+        _text(value["id"], "id", path, line_number),
         _text(value["idea_id"], "idea_id", path, line_number),
         _text(value["source_id"], "source_id", path, line_number),
         _text(value["type"], "type", path, line_number),
+        _text(value["relation"], "relation", path, line_number),
         _text(value["text"], "text", path, line_number),
         _text(provenance["section"], "provenance.section", path, line_number),
         _text(provenance["locator"], "provenance.locator", path, line_number),
@@ -730,6 +1253,8 @@ def _load_observation(
         raise ValueError(f"unknown source_id at {path}:{line_number}: {observation.source_id!r}")
     if observation.type not in OBSERVATION_TYPES:
         raise ValueError(f"invalid observation type at {path}:{line_number}: {observation.type!r}")
+    if observation.relation not in OBSERVATION_RELATIONS:
+        raise ValueError(f"invalid observation relation at {path}:{line_number}: {observation.relation!r}")
     return observation
 
 

@@ -1,13 +1,201 @@
 {
+  "artifact_id": "20f751e579b14d222744fc2b1454a45c52903c9f640d9d061f9fa9565c290496",
+  "artifact_version": 1,
+  "corpus": {
+    "digest": "539870168b6666c7068dec8ee399d4a80e32ff4043b2aa32ba2f9173180f38a5"
+  },
+  "evaluation": {
+    "protocol_digest": "1e6689b5c8fcdc983dba826233bd64758ea68cc4e4354d5428f90af11b75ec64",
+    "protocol_version": "1"
+  },
   "ideas": {
     "causal-representation": {
+      "contradictions": [
+        "invariance-limits-limitation-1"
+      ],
+      "known_limitations": [
+        "causalvae-limitation-1",
+        "invariance-limits-limitation-1"
+      ],
+      "neighbors": [
+        "concept-bottlenecks",
+        "continual-kg-embeddings",
+        "sparse-autoencoders"
+      ],
+      "observations": [
+        {
+          "id": "causal-representation-definition-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2102.11107v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "causal-representation",
+          "text": "Causal representation learning seeks high-level causal variables in low-level observations rather than assuming the causal variables are already given.",
+          "type": "Definition"
+        },
+        {
+          "id": "causal-representation-extension-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2102.11107v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "causal-representation",
+          "text": "Connecting causal models with representation learning targets transfer and generalization problems that ordinary statistical fitting handles poorly.",
+          "type": "Extension"
+        },
+        {
+          "id": "causal-representation-openquestion-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2102.11107v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "causal-representation",
+          "text": "Discovering identifiable causal variables from raw observations remains a central open problem at the intersection of causality and machine learning.",
+          "type": "OpenQuestion"
+        },
+        {
+          "id": "causalvae-mechanism-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2004.08697v7",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "causalvae",
+          "text": "A causal layer transforms independent exogenous factors into dependent endogenous concepts connected by a directed acyclic graph.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "causalvae-evidence-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2004.08697v7",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "causalvae",
+          "text": "The model recovered interpretable causal factors and generated counterfactual observations through interventions on those factors.",
+          "type": "Evidence"
+        },
+        {
+          "id": "causalvae-limitation-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2004.08697v7",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "causalvae",
+          "text": "Its identifiability result requires supervision signals such as feature labels rather than learning the causal structure from observations alone.",
+          "type": "Limitation"
+        },
+        {
+          "id": "weak-disentanglement-mechanism-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2002.02886v4",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "weak-disentanglement",
+          "text": "Pairs of non-independent observations that share some factors provide weak supervision without naming which factors changed.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "weak-disentanglement-evidence-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2002.02886v4",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "weak-disentanglement",
+          "text": "Paired observations supported disentanglement across benchmarks and yielded useful representations for shift generalization, fairness, and reasoning.",
+          "type": "Evidence"
+        },
+        {
+          "id": "weak-disentanglement-extension-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2002.02886v4",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "weak-disentanglement",
+          "text": "Knowing only how many factors changed can theoretically suffice even when individual factor annotations are unavailable.",
+          "type": "Extension"
+        },
+        {
+          "id": "invariance-limits-limitation-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2312.03580v1",
+            "section": "Abstract"
+          },
+          "relation": "contradicts",
+          "source_id": "invariance-limits",
+          "text": "Invariance alone is insufficient to identify latent causal variables, as shown by impossibility results.",
+          "type": "Limitation"
+        },
+        {
+          "id": "invariance-limits-mechanism-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2312.03580v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "invariance-limits",
+          "text": "Causal mechanisms motivate representations stable under changes to other mechanisms, but latent settings need additional assumptions.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "invariance-limits-openquestion-1",
+          "idea_id": "causal-representation",
+          "provenance": {
+            "locator": "arXiv:2312.03580v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "invariance-limits",
+          "text": "Useful causal identification from invariance requires constraints beyond the invariance principle itself.",
+          "type": "OpenQuestion"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2102.11107",
-        "https://arxiv.org/abs/2004.08697",
-        "https://arxiv.org/abs/2002.02886",
-        "https://arxiv.org/abs/2312.03580"
+        {
+          "id": "causal-representation",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2102.11107"
+        },
+        {
+          "id": "causalvae",
+          "kind": "paper",
+          "revision": "v7",
+          "url": "https://arxiv.org/abs/2004.08697"
+        },
+        {
+          "id": "weak-disentanglement",
+          "kind": "paper",
+          "revision": "v4",
+          "url": "https://arxiv.org/abs/2002.02886"
+        },
+        {
+          "id": "invariance-limits",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2312.03580"
+        }
       ],
       "title": "Causal Representation Learning",
+      "unstable_neighbors": [],
       "vector": [
         0.1298455,
         0.040709075,
@@ -140,13 +328,190 @@
       ]
     },
     "concept-bottlenecks": {
+      "contradictions": [],
+      "known_limitations": [
+        "cem-limitation-1",
+        "label-free-cbm-limitation-1"
+      ],
+      "neighbors": [
+        "causal-representation",
+        "continual-kg-embeddings",
+        "graphrag"
+      ],
+      "observations": [
+        {
+          "id": "cbm-definition-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2007.04612v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "cbm",
+          "text": "A concept bottleneck predicts human-provided concepts first and uses those concept values to predict the final label.",
+          "type": "Definition"
+        },
+        {
+          "id": "cbm-mechanism-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2007.04612v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "cbm",
+          "text": "Users can intervene by correcting predicted concept values and propagating the edits through the downstream classifier.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "cbm-evidence-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2007.04612v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "cbm",
+          "text": "Concept bottlenecks achieved competitive accuracy on x-ray grading and bird recognition while supporting useful test-time corrections.",
+          "type": "Evidence"
+        },
+        {
+          "id": "cem-extension-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2209.09056v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "cem",
+          "text": "Concept embedding models replace scalar bottleneck entries with interpretable high-dimensional representations for each concept.",
+          "type": "Extension"
+        },
+        {
+          "id": "cem-limitation-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2209.09056v2",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "cem",
+          "text": "Standard concept bottlenecks struggle to balance task accuracy, robust explanations, and interventions when concept supervision is incomplete.",
+          "type": "Limitation"
+        },
+        {
+          "id": "cem-evidence-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2209.09056v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "cem",
+          "text": "Concept embeddings remained competitive in accuracy and improved interventions under scarce concept supervision.",
+          "type": "Evidence"
+        },
+        {
+          "id": "posthoc-cbm-extension-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2205.15480v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "posthoc-cbm",
+          "text": "A post-hoc bottleneck can convert an existing neural network into a concept-based model without training the original model from scratch.",
+          "type": "Extension"
+        },
+        {
+          "id": "posthoc-cbm-mechanism-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2205.15480v2",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "posthoc-cbm",
+          "text": "Concepts can transfer from other datasets or natural-language descriptions through multimodal representations when direct annotations are absent.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "posthoc-cbm-evidence-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2205.15480v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "posthoc-cbm",
+          "text": "Concept-level model edits improved target-domain performance in a user study without retraining or target-domain examples.",
+          "type": "Evidence"
+        },
+        {
+          "id": "label-free-cbm-limitation-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2304.06129v2",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "label-free-cbm",
+          "text": "Collecting labels for every predefined concept is labor intensive, and conventional bottlenecks can lose accuracy on complex datasets.",
+          "type": "Limitation"
+        },
+        {
+          "id": "label-free-cbm-extension-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2304.06129v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "label-free-cbm",
+          "text": "Label-free concept bottlenecks use language-model-generated concepts and multimodal embeddings instead of per-example concept labels.",
+          "type": "Extension"
+        },
+        {
+          "id": "label-free-cbm-evidence-1",
+          "idea_id": "concept-bottlenecks",
+          "provenance": {
+            "locator": "arXiv:2304.06129v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "label-free-cbm",
+          "text": "The label-free approach reported accuracy close to its black-box backbone while retaining an interpretable concept layer.",
+          "type": "Evidence"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2007.04612",
-        "https://arxiv.org/abs/2209.09056",
-        "https://arxiv.org/abs/2205.15480",
-        "https://arxiv.org/abs/2304.06129"
+        {
+          "id": "cbm",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2007.04612"
+        },
+        {
+          "id": "cem",
+          "kind": "paper",
+          "revision": "v2",
+          "url": "https://arxiv.org/abs/2209.09056"
+        },
+        {
+          "id": "posthoc-cbm",
+          "kind": "paper",
+          "revision": "v2",
+          "url": "https://arxiv.org/abs/2205.15480"
+        },
+        {
+          "id": "label-free-cbm",
+          "kind": "paper",
+          "revision": "v2",
+          "url": "https://arxiv.org/abs/2304.06129"
+        }
       ],
       "title": "Concept Bottleneck Models",
+      "unstable_neighbors": [],
       "vector": [
         -0.147105381,
         0.097800739,
@@ -279,13 +644,193 @@
       ]
     },
     "continual-kg-embeddings": {
+      "contradictions": [
+        "entity-interference-evidence-1"
+      ],
+      "known_limitations": [
+        "continual-kge-limitation-1",
+        "incremental-distillation-limitation-1",
+        "entity-interference-limitation-1"
+      ],
+      "neighbors": [
+        "graphrag",
+        "concept-bottlenecks",
+        "causal-representation"
+      ],
+      "observations": [
+        {
+          "id": "continual-kge-definition-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2101.05850v2",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "continual-kge",
+          "text": "Continual knowledge-graph embedding updates distributed representations as previously unknown concepts and facts arrive.",
+          "type": "Definition"
+        },
+        {
+          "id": "continual-kge-limitation-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2101.05850v2",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "continual-kge",
+          "text": "Static embedding methods commonly assume all concepts are known in advance and otherwise require retraining from scratch.",
+          "type": "Limitation"
+        },
+        {
+          "id": "continual-kge-evidence-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2101.05850v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "continual-kge",
+          "text": "Experiments across graphs and embedding models exposed practical trade-offs among continual-learning strategies for robotics knowledge.",
+          "type": "Evidence"
+        },
+        {
+          "id": "incremental-distillation-mechanism-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2405.04453v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "incremental-distillation",
+          "text": "Hierarchical ordering groups new triples by graph structure, while incremental distillation carries entity representations across learning layers.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "incremental-distillation-limitation-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2405.04453v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "incremental-distillation",
+          "text": "Randomly ordering new facts and preserving all old triples equally can discard useful graph structure and worsen forgetting.",
+          "type": "Limitation"
+        },
+        {
+          "id": "incremental-distillation-evidence-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2405.04453v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "incremental-distillation",
+          "text": "The incremental distillation component reported mean-reciprocal-rank improvements across continual embedding benchmarks.",
+          "type": "Evidence"
+        },
+        {
+          "id": "incremental-lora-mechanism-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2407.05705v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "incremental-lora",
+          "text": "Incremental low-rank adapters allocate new knowledge to selected layers and adapt ranks according to entity importance.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "incremental-lora-extension-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2407.05705v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "incremental-lora",
+          "text": "Parameter-efficient adapters target faster acquisition of emerging graph facts while isolating previously learned knowledge.",
+          "type": "Extension"
+        },
+        {
+          "id": "incremental-lora-evidence-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2407.05705v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "incremental-lora",
+          "text": "Experiments reported large training-time reductions with competitive link-prediction performance on public and newly constructed datasets.",
+          "type": "Evidence"
+        },
+        {
+          "id": "entity-interference-limitation-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2604.19401v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "entity-interference",
+          "text": "New entity embeddings can displace previously correct answers even when old embeddings change little, creating entity interference.",
+          "type": "Limitation"
+        },
+        {
+          "id": "entity-interference-evidence-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2604.19401v1",
+            "section": "Abstract"
+          },
+          "relation": "contradicts",
+          "source_id": "entity-interference",
+          "text": "Ignoring entity interference overestimated continual embedding performance by as much as twenty-five percent in reported experiments.",
+          "type": "Evidence"
+        },
+        {
+          "id": "entity-interference-extension-1",
+          "idea_id": "continual-kg-embeddings",
+          "provenance": {
+            "locator": "arXiv:2604.19401v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "entity-interference",
+          "text": "A corrected evaluation protocol and forgetting metric include errors caused by newly introduced candidate entities.",
+          "type": "Extension"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2101.05850",
-        "https://arxiv.org/abs/2405.04453",
-        "https://arxiv.org/abs/2407.05705",
-        "https://arxiv.org/abs/2604.19401"
+        {
+          "id": "continual-kge",
+          "kind": "paper",
+          "revision": "v2",
+          "url": "https://arxiv.org/abs/2101.05850"
+        },
+        {
+          "id": "incremental-distillation",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2405.04453"
+        },
+        {
+          "id": "incremental-lora",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2407.05705"
+        },
+        {
+          "id": "entity-interference",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2604.19401"
+        }
       ],
       "title": "Continual Knowledge-Graph Embeddings",
+      "unstable_neighbors": [],
       "vector": [
         0.051962808,
         -0.0882487,
@@ -418,13 +963,189 @@
       ]
     },
     "graphrag": {
+      "contradictions": [],
+      "known_limitations": [
+        "kg2rag-limitation-1"
+      ],
+      "neighbors": [
+        "continual-kg-embeddings",
+        "hypergraph-retrieval",
+        "concept-bottlenecks"
+      ],
+      "observations": [
+        {
+          "id": "global-graphrag-definition-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2404.16130v2",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "global-graphrag",
+          "text": "Graph retrieval augments question-focused summarization by indexing entities, relations, and communities extracted from a document collection.",
+          "type": "Definition"
+        },
+        {
+          "id": "global-graphrag-mechanism-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2404.16130v2",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "global-graphrag",
+          "text": "Community summaries yield partial responses that are combined to answer global questions spanning an entire corpus.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "global-graphrag-evidence-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2404.16130v2",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "global-graphrag",
+          "text": "On million-token datasets, the graph approach improved answer comprehensiveness and diversity over conventional retrieval augmentation.",
+          "type": "Evidence"
+        },
+        {
+          "id": "hipporag-mechanism-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2405.14831v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "hipporag",
+          "text": "A knowledge graph and personalized PageRank connect retrieved facts through a hippocampal-indexing-inspired memory process.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "hipporag-evidence-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2405.14831v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "hipporag",
+          "text": "Single-step graph retrieval matched or exceeded iterative retrieval while using substantially less time and cost on multi-hop question answering.",
+          "type": "Evidence"
+        },
+        {
+          "id": "hipporag-extension-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2405.14831v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "hipporag",
+          "text": "The framework treats newly ingested experiences as long-term memory that can be integrated without updating language-model parameters.",
+          "type": "Extension"
+        },
+        {
+          "id": "lightrag-mechanism-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2410.05779v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "lightrag",
+          "text": "Dual-level retrieval combines low-level entity information with high-level graph structure and vector representations.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "lightrag-extension-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2410.05779v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "lightrag",
+          "text": "An incremental update procedure incorporates new documents into the graph index rather than rebuilding it from scratch.",
+          "type": "Extension"
+        },
+        {
+          "id": "lightrag-evidence-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2410.05779v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "lightrag",
+          "text": "Reported experiments improved retrieval accuracy and efficiency compared with prior retrieval-augmented approaches.",
+          "type": "Evidence"
+        },
+        {
+          "id": "kg2rag-mechanism-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2502.06864v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "kg2rag",
+          "text": "Semantic seed chunks are expanded through knowledge-graph relations and then organized into coherent retrieved paragraphs.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "kg2rag-limitation-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2502.06864v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "kg2rag",
+          "text": "Chunk-only semantic retrieval ignores intrinsic fact-level relations and can return isolated evidence with poor coherence.",
+          "type": "Limitation"
+        },
+        {
+          "id": "kg2rag-evidence-1",
+          "idea_id": "graphrag",
+          "provenance": {
+            "locator": "arXiv:2502.06864v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "kg2rag",
+          "text": "HotpotQA experiments reported gains in both response quality and retrieval quality over existing retrieval-augmented methods.",
+          "type": "Evidence"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2404.16130",
-        "https://arxiv.org/abs/2405.14831",
-        "https://arxiv.org/abs/2410.05779",
-        "https://arxiv.org/abs/2502.06864"
+        {
+          "id": "global-graphrag",
+          "kind": "paper",
+          "revision": "v2",
+          "url": "https://arxiv.org/abs/2404.16130"
+        },
+        {
+          "id": "hipporag",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2405.14831"
+        },
+        {
+          "id": "lightrag",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2410.05779"
+        },
+        {
+          "id": "kg2rag",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2502.06864"
+        }
       ],
       "title": "Graph-based Retrieval-Augmented Generation",
+      "unstable_neighbors": [],
       "vector": [
         0.032141838,
         0.046429396,
@@ -557,13 +1278,190 @@
       ]
     },
     "hypergraph-retrieval": {
+      "contradictions": [],
+      "known_limitations": [
+        "cross-granularity-limitation-1",
+        "order-aware-limitation-1"
+      ],
+      "neighbors": [
+        "graphrag",
+        "representation-engineering",
+        "sparse-autoencoders"
+      ],
+      "observations": [
+        {
+          "id": "hypergraphrag-definition-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2503.21322v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "hypergraphrag",
+          "text": "Hypergraph retrieval represents n-ary facts with hyperedges rather than restricting every relation to a pair of entities.",
+          "type": "Definition"
+        },
+        {
+          "id": "hypergraphrag-mechanism-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2503.21322v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "hypergraphrag",
+          "text": "The pipeline constructs a knowledge hypergraph, retrieves over its hyperedges, and guides generation with the resulting higher-order evidence.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "hypergraphrag-evidence-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2503.21322v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "hypergraphrag",
+          "text": "Experiments across four domains reported higher accuracy and generation quality than standard retrieval and graph retrieval baselines.",
+          "type": "Evidence"
+        },
+        {
+          "id": "hyper-rag-mechanism-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2504.08758v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "hyper-rag",
+          "text": "Domain knowledge is encoded with pairwise and beyond-pairwise correlations to retrieve evidence intended to reduce hallucinations.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "hyper-rag-evidence-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2504.08758v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "hyper-rag",
+          "text": "Medical experiments reported accuracy gains over direct language-model answers, GraphRAG, and LightRAG.",
+          "type": "Evidence"
+        },
+        {
+          "id": "hyper-rag-extension-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2504.08758v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "hyper-rag",
+          "text": "A lightweight variant traded some structural machinery for faster retrieval while retaining reported gains over LightRAG.",
+          "type": "Extension"
+        },
+        {
+          "id": "cross-granularity-mechanism-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2508.11247v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "cross-granularity",
+          "text": "Entities form fine-grained nodes, passages form coarse-grained hyperedges, and diffusion combines entity and passage similarity for multi-hop retrieval.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "cross-granularity-evidence-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2508.11247v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "cross-granularity",
+          "text": "Multi-hop question-answering experiments reported better answer performance and a sixfold retrieval speedup over prior methods.",
+          "type": "Evidence"
+        },
+        {
+          "id": "cross-granularity-limitation-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2508.11247v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "cross-granularity",
+          "text": "Pure graph retrieval can overemphasize fine-grained structure while underusing coarse passage semantics.",
+          "type": "Limitation"
+        },
+        {
+          "id": "order-aware-extension-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2604.12185v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "order-aware",
+          "text": "Order-aware hypergraph retrieval augments higher-order interactions with learned precedence between hyperedges.",
+          "type": "Extension"
+        },
+        {
+          "id": "order-aware-limitation-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2604.12185v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "order-aware",
+          "text": "Set-based graph and hypergraph retrieval assumes evidence order does not matter, which fails for order-sensitive reasoning tasks.",
+          "type": "Limitation"
+        },
+        {
+          "id": "order-aware-evidence-1",
+          "idea_id": "hypergraph-retrieval",
+          "provenance": {
+            "locator": "arXiv:2604.12185v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "order-aware",
+          "text": "Order-sensitive evaluations and ablations attributed gains to recovering coherent interaction trajectories rather than unordered evidence sets.",
+          "type": "Evidence"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2503.21322",
-        "https://arxiv.org/abs/2504.08758",
-        "https://arxiv.org/abs/2508.11247",
-        "https://arxiv.org/abs/2604.12185"
+        {
+          "id": "hypergraphrag",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2503.21322"
+        },
+        {
+          "id": "hyper-rag",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2504.08758"
+        },
+        {
+          "id": "cross-granularity",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2508.11247"
+        },
+        {
+          "id": "order-aware",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2604.12185"
+        }
       ],
       "title": "Hypergraph Retrieval",
+      "unstable_neighbors": [],
       "vector": [
         -0.125285998,
         0.156376138,
@@ -696,15 +1594,279 @@
       ]
     },
     "jepa": {
+      "contradictions": [
+        "slow-features-paper-evidence-1"
+      ],
+      "known_limitations": [
+        "slow-features-paper-limitation-1"
+      ],
+      "neighbors": [
+        "representation-engineering",
+        "graphrag",
+        "concept-bottlenecks"
+      ],
+      "observations": [
+        {
+          "id": "ami-paper-definition-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "OpenReview:BZ5a1r-kVsf",
+            "section": "Sections 4 and 5"
+          },
+          "relation": "neutral",
+          "source_id": "ami-paper",
+          "text": "A joint-embedding predictive architecture learns to predict representations of observations rather than reconstructing every detail of the observations.",
+          "type": "Definition"
+        },
+        {
+          "id": "ami-paper-mechanism-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "OpenReview:BZ5a1r-kVsf",
+            "section": "Sections 4 and 5"
+          },
+          "relation": "neutral",
+          "source_id": "ami-paper",
+          "text": "The proposed world-model design compares compatible context and target embeddings through an energy function in a shared latent space.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "ami-paper-openquestion-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "OpenReview:BZ5a1r-kVsf",
+            "section": "Sections 4 and 5"
+          },
+          "relation": "qualifies",
+          "source_id": "ami-paper",
+          "text": "The position paper leaves the learning procedures and architectures needed for broadly capable hierarchical world models as an open research program.",
+          "type": "OpenQuestion"
+        },
+        {
+          "id": "ijepa-paper-definition-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2301.08243v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "ijepa-paper",
+          "text": "Image-based joint-embedding prediction is a non-generative self-supervised objective that predicts target-block representations from a visible context block.",
+          "type": "Definition"
+        },
+        {
+          "id": "ijepa-paper-mechanism-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2301.08243v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "ijepa-paper",
+          "text": "Large semantic target blocks and a spatially distributed informative context are central masking choices for learning useful image representations.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "ijepa-paper-evidence-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2301.08243v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "ijepa-paper",
+          "text": "A ViT-Huge model trained with the image objective achieved strong downstream results across classification, counting, and depth tasks.",
+          "type": "Evidence"
+        },
+        {
+          "id": "ijepa-code-mechanism-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "facebookresearch/ijepa@52c1ae95",
+            "section": "README and training implementation"
+          },
+          "relation": "neutral",
+          "source_id": "ijepa-code",
+          "text": "The official implementation trains a context encoder and predictor while updating a separate target encoder with an exponential moving average.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "ijepa-code-mechanism-2",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "facebookresearch/ijepa@52c1ae95",
+            "section": "README and training implementation"
+          },
+          "relation": "neutral",
+          "source_id": "ijepa-code",
+          "text": "Training samples context and target masks before comparing predicted target-block latents with target-encoder latents.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "ijepa-code-evidence-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "facebookresearch/ijepa@52c1ae95",
+            "section": "README and training implementation"
+          },
+          "relation": "supports",
+          "source_id": "ijepa-code",
+          "text": "The repository provides reference training configurations and evaluation scripts for reproducing image representation experiments.",
+          "type": "Evidence"
+        },
+        {
+          "id": "vjepa-paper-extension-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2404.08471v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "vjepa-paper",
+          "text": "Video joint-embedding prediction learns solely from feature prediction without text, negative examples, reconstruction, or a pretrained image encoder.",
+          "type": "Extension"
+        },
+        {
+          "id": "vjepa-paper-evidence-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2404.08471v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "vjepa-paper",
+          "text": "Frozen video backbones learned from two million public videos performed well on both motion- and appearance-oriented downstream tasks.",
+          "type": "Evidence"
+        },
+        {
+          "id": "vjepa-paper-mechanism-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2404.08471v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "vjepa-paper",
+          "text": "The temporal extension masks video content and predicts latent video features instead of generating missing frames.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "vjepa2-paper-extension-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2506.09985v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "vjepa2-paper",
+          "text": "A second-generation video architecture combines action-free web-video pretraining with a small amount of robot interaction data for planning.",
+          "type": "Extension"
+        },
+        {
+          "id": "vjepa2-paper-evidence-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2506.09985v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "vjepa2-paper",
+          "text": "The action-conditioned model planned image-goal pick-and-place behavior zero-shot on robots in two laboratories.",
+          "type": "Evidence"
+        },
+        {
+          "id": "vjepa2-paper-mechanism-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2506.09985v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "vjepa2-paper",
+          "text": "Robot planning uses a post-trained latent action-conditioned world model rather than a pixel reconstruction objective or reward model.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "slow-features-paper-limitation-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2211.10831v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "slow-features-paper",
+          "text": "Joint-embedding methods failed to localize a moving dot when background distractor noise stayed fixed, despite succeeding when noise changed over time.",
+          "type": "Limitation"
+        },
+        {
+          "id": "slow-features-paper-evidence-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2211.10831v1",
+            "section": "Abstract"
+          },
+          "relation": "contradicts",
+          "source_id": "slow-features-paper",
+          "text": "In a controlled moving-dot environment, joint-embedding objectives matched or exceeded reconstruction only under changing distractor noise.",
+          "type": "Evidence"
+        },
+        {
+          "id": "slow-features-paper-openquestion-1",
+          "idea_id": "jepa",
+          "provenance": {
+            "locator": "arXiv:2211.10831v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "slow-features-paper",
+          "text": "The slow-feature result raises the question of which masking and data dynamics prevent predictable nuisance features from dominating the representation.",
+          "type": "OpenQuestion"
+        }
+      ],
       "sources": [
-        "https://openreview.net/forum?id=BZ5a1r-kVsf",
-        "https://arxiv.org/abs/2301.08243",
-        "https://github.com/facebookresearch/ijepa",
-        "https://arxiv.org/abs/2404.08471",
-        "https://arxiv.org/abs/2506.09985",
-        "https://arxiv.org/abs/2211.10831"
+        {
+          "id": "ami-paper",
+          "kind": "paper",
+          "revision": "0.9.2",
+          "url": "https://openreview.net/forum?id=BZ5a1r-kVsf"
+        },
+        {
+          "id": "ijepa-paper",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2301.08243"
+        },
+        {
+          "id": "ijepa-code",
+          "kind": "code",
+          "revision": "52c1ae95d05f743e000e8f10a1f3a79b10cff048",
+          "url": "https://github.com/facebookresearch/ijepa"
+        },
+        {
+          "id": "vjepa-paper",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2404.08471"
+        },
+        {
+          "id": "vjepa2-paper",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2506.09985"
+        },
+        {
+          "id": "slow-features-paper",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2211.10831"
+        }
       ],
       "title": "Joint-Embedding Predictive Architectures",
+      "unstable_neighbors": [
+        "concept-bottlenecks",
+        "continual-kg-embeddings",
+        "sparse-autoencoders"
+      ],
       "vector": [
         -0.088271171,
         -0.095720932,
@@ -837,13 +1999,192 @@
       ]
     },
     "representation-engineering": {
+      "contradictions": [],
+      "known_limitations": [
+        "iti-limitation-1"
+      ],
+      "neighbors": [
+        "hypergraph-retrieval",
+        "sparse-autoencoders",
+        "graphrag"
+      ],
+      "observations": [
+        {
+          "id": "repe-definition-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2310.01405v4",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "repe",
+          "text": "Representation engineering studies population-level internal representations as units for monitoring and controlling neural networks.",
+          "type": "Definition"
+        },
+        {
+          "id": "repe-mechanism-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2310.01405v4",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "repe",
+          "text": "Top-down analysis identifies directions associated with high-level phenomena instead of beginning with individual neurons or circuits.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "repe-evidence-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2310.01405v4",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "repe",
+          "text": "Initial methods were applied to safety-relevant behaviors including honesty, harmlessness, and power seeking.",
+          "type": "Evidence"
+        },
+        {
+          "id": "iti-mechanism-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2306.03341v6",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "iti",
+          "text": "Inference-time intervention shifts activations along learned truth-related directions in a limited set of attention heads.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "iti-evidence-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2306.03341v6",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "iti",
+          "text": "The intervention substantially improved TruthfulQA results for tested LLaMA models using only a few hundred examples.",
+          "type": "Evidence"
+        },
+        {
+          "id": "iti-limitation-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2306.03341v6",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "iti",
+          "text": "Increasing intervention strength creates a measurable trade-off between truthfulness and helpfulness.",
+          "type": "Limitation"
+        },
+        {
+          "id": "actadd-mechanism-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2308.10248v5",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "actadd",
+          "text": "Activation Addition subtracts internal activations for contrastive prompts to form a direction that is added during later forward passes.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "actadd-evidence-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2308.10248v5",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "actadd",
+          "text": "Single-pair steering changed sentiment and toxicity while largely preserving performance on unrelated tasks.",
+          "type": "Evidence"
+        },
+        {
+          "id": "actadd-extension-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2308.10248v5",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "actadd",
+          "text": "Activation engineering provides inference-time behavioral control without optimizing model parameters or changing the prompt alone.",
+          "type": "Extension"
+        },
+        {
+          "id": "caa-mechanism-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2312.06681v4",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "caa",
+          "text": "Contrastive Activation Addition averages residual-stream differences across positive and negative behavioral examples to estimate a steering vector.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "caa-evidence-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2312.06681v4",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "caa",
+          "text": "Adding the vector across post-prompt token positions altered multiple-choice and open-ended behaviors in Llama 2 Chat.",
+          "type": "Evidence"
+        },
+        {
+          "id": "caa-extension-1",
+          "idea_id": "representation-engineering",
+          "provenance": {
+            "locator": "arXiv:2312.06681v4",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "caa",
+          "text": "Contrastive vectors can operate alongside finetuning and system prompts while providing a tunable intervention coefficient.",
+          "type": "Extension"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2310.01405",
-        "https://arxiv.org/abs/2306.03341",
-        "https://arxiv.org/abs/2308.10248",
-        "https://arxiv.org/abs/2312.06681"
+        {
+          "id": "repe",
+          "kind": "paper",
+          "revision": "v4",
+          "url": "https://arxiv.org/abs/2310.01405"
+        },
+        {
+          "id": "iti",
+          "kind": "paper",
+          "revision": "v6",
+          "url": "https://arxiv.org/abs/2306.03341"
+        },
+        {
+          "id": "actadd",
+          "kind": "paper",
+          "revision": "v5",
+          "url": "https://arxiv.org/abs/2308.10248"
+        },
+        {
+          "id": "caa",
+          "kind": "paper",
+          "revision": "v4",
+          "url": "https://arxiv.org/abs/2312.06681"
+        }
       ],
       "title": "Representation Engineering",
+      "unstable_neighbors": [
+        "continual-kg-embeddings",
+        "sparse-autoencoders"
+      ],
       "vector": [
         0.027972996,
         0.09785524,
@@ -976,13 +2317,189 @@
       ]
     },
     "sparse-autoencoders": {
+      "contradictions": [],
+      "known_limitations": [
+        "sae-scaling-limitation-1"
+      ],
+      "neighbors": [
+        "hypergraph-retrieval",
+        "representation-engineering",
+        "causal-representation"
+      ],
+      "observations": [
+        {
+          "id": "sae-features-definition-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2309.08600v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "sae-features",
+          "text": "Sparse autoencoders reconstruct language-model activations through an overcomplete bottleneck whose learned features activate sparsely.",
+          "type": "Definition"
+        },
+        {
+          "id": "sae-features-mechanism-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2309.08600v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "sae-features",
+          "text": "The method searches activation-space directions intended to separate features that superposition places within polysemantic neurons.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "sae-features-evidence-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2309.08600v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "sae-features",
+          "text": "Learned sparse features were more interpretable than alternative decompositions and localized causal features for an indirect-object task.",
+          "type": "Evidence"
+        },
+        {
+          "id": "sae-scaling-mechanism-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2406.04093v1",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "sae-scaling",
+          "text": "A k-sparse autoencoder directly controls the number of active latents and reduces dead features while balancing reconstruction and sparsity.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "sae-scaling-evidence-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2406.04093v1",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "sae-scaling",
+          "text": "Feature-quality metrics generally improved with autoencoder size, and experiments scaled to sixteen million latents on GPT-4 activations.",
+          "type": "Evidence"
+        },
+        {
+          "id": "sae-scaling-limitation-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2406.04093v1",
+            "section": "Abstract"
+          },
+          "relation": "qualifies",
+          "source_id": "sae-scaling",
+          "text": "Scaling is difficult because reconstruction competes with sparsity and large dictionaries can contain many dead latent units.",
+          "type": "Limitation"
+        },
+        {
+          "id": "sparse-circuits-extension-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2403.19647v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "sparse-circuits",
+          "text": "Sparse feature circuits form causal graphs over interpretable learned features rather than over polysemantic neurons or attention heads.",
+          "type": "Extension"
+        },
+        {
+          "id": "sparse-circuits-mechanism-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2403.19647v3",
+            "section": "Abstract"
+          },
+          "relation": "neutral",
+          "source_id": "sparse-circuits",
+          "text": "The SHIFT intervention ablates features judged irrelevant to a task to improve classifier generalization.",
+          "type": "Mechanism"
+        },
+        {
+          "id": "sparse-circuits-evidence-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "arXiv:2403.19647v3",
+            "section": "Abstract"
+          },
+          "relation": "supports",
+          "source_id": "sparse-circuits",
+          "text": "An unsupervised pipeline discovered thousands of sparse feature circuits for automatically identified model behaviors.",
+          "type": "Evidence"
+        },
+        {
+          "id": "scaling-monosemanticity-evidence-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "Anthropic Transformer Circuits 2024-05-21",
+            "section": "Overview and Results"
+          },
+          "relation": "supports",
+          "source_id": "scaling-monosemanticity",
+          "text": "A sparse autoencoder trained on a middle layer of Claude 3 Sonnet exposed millions of features with many recognizable semantic activation patterns.",
+          "type": "Evidence"
+        },
+        {
+          "id": "scaling-monosemanticity-extension-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "Anthropic Transformer Circuits 2024-05-21",
+            "section": "Overview and Results"
+          },
+          "relation": "supports",
+          "source_id": "scaling-monosemanticity",
+          "text": "The large-scale study examined safety-relevant features, including patterns related to deception, bias, and dangerous capabilities.",
+          "type": "Extension"
+        },
+        {
+          "id": "scaling-monosemanticity-openquestion-1",
+          "idea_id": "sparse-autoencoders",
+          "provenance": {
+            "locator": "Anthropic Transformer Circuits 2024-05-21",
+            "section": "Overview and Results"
+          },
+          "relation": "qualifies",
+          "source_id": "scaling-monosemanticity",
+          "text": "Automated interpretation and evaluation remain incomplete because a recognizable activation pattern does not by itself establish a complete causal explanation.",
+          "type": "OpenQuestion"
+        }
+      ],
       "sources": [
-        "https://arxiv.org/abs/2309.08600",
-        "https://arxiv.org/abs/2406.04093",
-        "https://arxiv.org/abs/2403.19647",
-        "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html"
+        {
+          "id": "sae-features",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2309.08600"
+        },
+        {
+          "id": "sae-scaling",
+          "kind": "paper",
+          "revision": "v1",
+          "url": "https://arxiv.org/abs/2406.04093"
+        },
+        {
+          "id": "sparse-circuits",
+          "kind": "paper",
+          "revision": "v3",
+          "url": "https://arxiv.org/abs/2403.19647"
+        },
+        {
+          "id": "scaling-monosemanticity",
+          "kind": "report",
+          "revision": "2024-05-21",
+          "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html"
+        }
       ],
       "title": "Sparse Autoencoders for Interpretability",
+      "unstable_neighbors": [],
       "vector": [
         -0.036763635,
         -0.069878332,
@@ -1117,8 +2634,8 @@
   },
   "model": {
     "architecture": "hashing-1024-linear-128",
-    "corpus_digest": "33244a9c410b65174695b4d300f377674ed5c29f1dce004f7d869fd08fccfa1a",
-    "seed": 7,
+    "init_seed": 7,
+    "split_seed": 7,
     "steps": 300
   }
 }

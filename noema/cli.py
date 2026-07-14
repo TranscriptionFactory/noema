@@ -53,7 +53,15 @@ def build_parser() -> argparse.ArgumentParser:
     idea_jepa.add_argument("--idea", default="jepa", help="Idea to highlight in the diagnostic.")
     idea_jepa.add_argument("--output", type=Path, default=Path("artifacts/jepa_idea"), help="Artifact directory.")
     idea_jepa.add_argument("--steps", type=int, default=300, help="Bounded CPU optimizer steps.")
-    idea_jepa.add_argument("--seed", type=int, default=7, help="Deterministic training seed.")
+    idea_jepa.add_argument("--split-seed", type=int, default=7, help="Source-split seed.")
+    idea_jepa.add_argument("--init-seed", type=int, default=7, help="Model initialization seed.")
+    idea_jepa.add_argument("--seed", type=int, help="Legacy shortcut setting both seeds.")
+    idea_jepa.add_argument(
+        "--protocol",
+        type=Path,
+        default=Path("data/idea_fidelity_protocol_v1.json"),
+        help="Frozen fidelity-evaluation protocol.",
+    )
     return parser
 
 
@@ -75,13 +83,21 @@ def main(argv: list[str] | None = None) -> int:
             from .idea_jepa import run_idea_jepa
 
             result = run_idea_jepa(
-                args.corpus, args.output, idea=args.idea, steps=args.steps, seed=args.seed
+                args.corpus,
+                args.output,
+                idea=args.idea,
+                steps=args.steps,
+                split_seed=args.split_seed,
+                init_seed=args.init_seed,
+                seed=args.seed,
+                protocol=args.protocol,
             )
         except ModuleNotFoundError as exc:
             if exc.name != "torch":
                 raise
             parser.error("jepa-idea requires the 'jepa' extra; run with: uv run --extra jepa noema jepa-idea")
-        status = "passed" if result.acceptance_passed else "stopped at failed acceptance gates"
+        p1_status = "P1 experiment passed" if result.acceptance_passed else "P1 experiment failed"
+        status = f"{p1_status}; fidelity {result.fidelity_status.replace('_', ' ')}"
         print(f"wrote scientific-idea JEPA artifacts: {args.output} ({status})")
         return 0
     if args.command == "demo":

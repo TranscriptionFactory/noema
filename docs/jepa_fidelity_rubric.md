@@ -27,9 +27,11 @@ from the same underlying source is one item of evidence, not independent
 corroboration. Results must identify the artifact, corpus digest, model
 configuration, evaluation protocol, source revision, and card locator used.
 
-The current `ideas.json` contains vectors, titles, source URLs, and model
-metadata only. It therefore remains an experiment artifact until it also
-references the complete typed observation bundle and evaluation record.
+The current `ideas.json` now contains the complete typed observation bundle and
+content-addresses its corpus, model, and protocol; `evaluation.json` holds the
+matching audit and diagnostics. It remains an experiment artifact because the
+frozen development diagnostic fails identity, evidence-discovery, coverage,
+and source-addition gates.
 
 ## Prioritized use cases
 
