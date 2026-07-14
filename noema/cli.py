@@ -45,23 +45,23 @@ def build_parser() -> argparse.ArgumentParser:
     visualize.add_argument("--output", type=Path, help="Output path; stdout if omitted.")
     visualize.add_argument("--open", action="store_true", help="Open HTML output in a browser.")
 
-    jepa = subparsers.add_parser("jepa-demo", help="Train the educational masked-latent JEPA demo.")
-    jepa.add_argument("--output", type=Path, default=Path("jepa_demo.html"), help="Standalone diagnostic HTML path.")
+    jepa = subparsers.add_parser("jepa-image-demo", help="Run the architecture-only image JEPA demo.")
+    jepa.add_argument("--output", type=Path, default=Path("jepa_image_demo.html"), help="Standalone diagnostic HTML path.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "jepa-demo":
+    if args.command == "jepa-image-demo":
         try:
             from .jepa import run_demo
         except ModuleNotFoundError as exc:
             if exc.name != "torch":
                 raise
-            parser.error("jepa-demo requires the 'jepa' extra; run with: uv run --extra jepa noema jepa-demo")
+            parser.error("jepa-image-demo requires the 'jepa' extra; run with: uv run --extra jepa noema jepa-image-demo")
         result = run_demo(args.output)
-        print(f"wrote JEPA diagnostic: {args.output} (loss {result.initial_loss:.4f} -> {result.final_loss:.4f})")
+        print(f"wrote architecture-only image JEPA diagnostic: {args.output} (loss {result.initial_loss:.4f} -> {result.final_loss:.4f})")
         return 0
     if args.command == "demo":
         graph = build_demo_graph()

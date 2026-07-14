@@ -11,6 +11,13 @@ from noema.visualize import render_graph_ui_html, render_html
 
 
 class SmokeTests(unittest.TestCase):
+    def test_image_jepa_demo_command_is_architecture_only(self) -> None:
+        from noema.cli import build_parser
+
+        args = build_parser().parse_args(["jepa-image-demo"])
+
+        self.assertEqual(args.command, "jepa-image-demo")
+
     def test_demo_query_finds_evidence_and_conflict(self) -> None:
         graph = build_demo_graph()
         graph.propagate(operator="hybrid", steps=1)
