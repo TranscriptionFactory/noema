@@ -10,6 +10,16 @@ python -m noema ingest notes.txt --db memory.json
 python -m noema query memory.json "What evidence supports the idea graph?" --visualize dot --output memory.dot
 ```
 
+## Educational JEPA demo
+
+With [uv](https://docs.astral.sh/uv/) installed, run from a clean clone:
+
+```bash
+uv run --extra jepa noema jepa-demo --output jepa_demo.html
+```
+
+This is a minimal educational JEPA on generated 32×32 shape images, not a full I-JEPA reproduction. It predicts masked latent representations, not pixels.
+
 Current prototype is local + dependency-free for Python core: typed nodes/edges/hyperedges, deterministic toy embeddings, hybrid vector+graph retrieval, temporal/provenance metadata, contradiction-aware message passing, and HTML/DOT/JSON visualization. The optional `ui/` Vite app ports the codebase-memory-mcp graph UI pattern for a React Three.js 3D view powered by `noema.layout3d`.
 
 See `docs/graph_features_usage.md` for preview commands, saved-graph workflows, and React UI usage.

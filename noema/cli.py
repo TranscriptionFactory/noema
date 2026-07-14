@@ -44,12 +44,25 @@ def build_parser() -> argparse.ArgumentParser:
     visualize.add_argument("--visualize", choices=("json", "dot", "html", "html3d"), default="html")
     visualize.add_argument("--output", type=Path, help="Output path; stdout if omitted.")
     visualize.add_argument("--open", action="store_true", help="Open HTML output in a browser.")
+
+    jepa = subparsers.add_parser("jepa-demo", help="Train the educational masked-latent JEPA demo.")
+    jepa.add_argument("--output", type=Path, default=Path("jepa_demo.html"), help="Standalone diagnostic HTML path.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "jepa-demo":
+        try:
+            from .jepa import run_demo
+        except ModuleNotFoundError as exc:
+            if exc.name != "torch":
+                raise
+            parser.error("jepa-demo requires the 'jepa' extra; run with: uv run --extra jepa noema jepa-demo")
+        result = run_demo(args.output)
+        print(f"wrote JEPA diagnostic: {args.output} (loss {result.initial_loss:.4f} -> {result.final_loss:.4f})")
+        return 0
     if args.command == "demo":
         graph = build_demo_graph()
         result = _run_query(graph, args.query, args.operator, args.steps, args.limit)
