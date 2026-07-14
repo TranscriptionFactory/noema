@@ -1,0 +1,30 @@
+{
+  "id": "representation-engineering",
+  "title": "Representation Engineering",
+  "sources": [
+    {
+      "id": "repe",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2310.01405",
+      "revision": "v4"
+    },
+    {
+      "id": "iti",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2306.03341",
+      "revision": "v6"
+    },
+    {
+      "id": "actadd",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2308.10248",
+      "revision": "v5"
+    },
+    {
+      "id": "caa",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2312.06681",
+      "revision": "v4"
+    }
+  ]
+}

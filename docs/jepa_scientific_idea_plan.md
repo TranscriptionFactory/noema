@@ -1,6 +1,6 @@
 # JEPA Scientific-Idea Plan
 
-Status: proposed replacement direction for the shape-only JEPA demo.
+Status: P0 complete; P1 implementation in progress.
 
 ## Correction
 
@@ -197,6 +197,8 @@ Stop rule: if trained JEPA does not beat mean hashing on prediction plus at leas
 
 ### P0 — Correct semantics and data
 
+Completed 2026-07-13: `jepa-image-demo` is architecture-only; the committed corpus contains 8 ideas, 34 primary sources, and 102 provenance-bearing cards. Strict manifest/card validation, deterministic whole-source masks, and leakage/metadata-exclusion regression checks pass.
+
 1. Rename the existing command to `jepa-image-demo`; label it architecture-only.
 2. Add idea manifests and provenance-bearing observation-card validation.
 3. Curate the 8-idea minimum corpus, starting with the JEPA source pack.
@@ -205,6 +207,8 @@ Stop rule: if trained JEPA does not beat mean hashing on prediction plus at leas
 Exit: corpus validator passes; no title/source/idea IDs enter feature tensors.
 
 ### P1 — Learn the scientific idea
+
+In progress 2026-07-13. Acceptance gates remain unchanged; P2 is blocked until every gate passes.
 
 5. Implement one `idea_jepa.py` module using frozen hashing features.
 6. Train across idea bundles; derive `z_idea` from context cards.

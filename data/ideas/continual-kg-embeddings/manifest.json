@@ -1,0 +1,30 @@
+{
+  "id": "continual-kg-embeddings",
+  "title": "Continual Knowledge-Graph Embeddings",
+  "sources": [
+    {
+      "id": "continual-kge",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2101.05850",
+      "revision": "v2"
+    },
+    {
+      "id": "incremental-distillation",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2405.04453",
+      "revision": "v1"
+    },
+    {
+      "id": "incremental-lora",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2407.05705",
+      "revision": "v1"
+    },
+    {
+      "id": "entity-interference",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2604.19401",
+      "revision": "v1"
+    }
+  ]
+}

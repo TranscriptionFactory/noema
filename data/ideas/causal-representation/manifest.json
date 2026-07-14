@@ -1,0 +1,30 @@
+{
+  "id": "causal-representation",
+  "title": "Causal Representation Learning",
+  "sources": [
+    {
+      "id": "causal-representation",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2102.11107",
+      "revision": "v1"
+    },
+    {
+      "id": "causalvae",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2004.08697",
+      "revision": "v7"
+    },
+    {
+      "id": "weak-disentanglement",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2002.02886",
+      "revision": "v4"
+    },
+    {
+      "id": "invariance-limits",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2312.03580",
+      "revision": "v1"
+    }
+  ]
+}

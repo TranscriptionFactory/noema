@@ -1,0 +1,30 @@
+{
+  "id": "sparse-autoencoders",
+  "title": "Sparse Autoencoders for Interpretability",
+  "sources": [
+    {
+      "id": "sae-features",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2309.08600",
+      "revision": "v3"
+    },
+    {
+      "id": "sae-scaling",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2406.04093",
+      "revision": "v1"
+    },
+    {
+      "id": "sparse-circuits",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2403.19647",
+      "revision": "v3"
+    },
+    {
+      "id": "scaling-monosemanticity",
+      "kind": "report",
+      "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+      "revision": "2024-05-21"
+    }
+  ]
+}

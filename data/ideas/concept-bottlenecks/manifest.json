@@ -1,0 +1,30 @@
+{
+  "id": "concept-bottlenecks",
+  "title": "Concept Bottleneck Models",
+  "sources": [
+    {
+      "id": "cbm",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2007.04612",
+      "revision": "v3"
+    },
+    {
+      "id": "cem",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2209.09056",
+      "revision": "v2"
+    },
+    {
+      "id": "posthoc-cbm",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2205.15480",
+      "revision": "v2"
+    },
+    {
+      "id": "label-free-cbm",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2304.06129",
+      "revision": "v2"
+    }
+  ]
+}

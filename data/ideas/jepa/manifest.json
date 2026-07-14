@@ -1,0 +1,42 @@
+{
+  "id": "jepa",
+  "title": "Joint-Embedding Predictive Architectures",
+  "sources": [
+    {
+      "id": "ami-paper",
+      "kind": "paper",
+      "url": "https://openreview.net/forum?id=BZ5a1r-kVsf",
+      "revision": "0.9.2"
+    },
+    {
+      "id": "ijepa-paper",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2301.08243",
+      "revision": "v3"
+    },
+    {
+      "id": "ijepa-code",
+      "kind": "code",
+      "url": "https://github.com/facebookresearch/ijepa",
+      "revision": "52c1ae95d05f743e000e8f10a1f3a79b10cff048"
+    },
+    {
+      "id": "vjepa-paper",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2404.08471",
+      "revision": "v1"
+    },
+    {
+      "id": "vjepa2-paper",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2506.09985",
+      "revision": "v1"
+    },
+    {
+      "id": "slow-features-paper",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2211.10831",
+      "revision": "v1"
+    }
+  ]
+}

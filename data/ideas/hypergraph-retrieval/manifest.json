@@ -1,0 +1,30 @@
+{
+  "id": "hypergraph-retrieval",
+  "title": "Hypergraph Retrieval",
+  "sources": [
+    {
+      "id": "hypergraphrag",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2503.21322",
+      "revision": "v3"
+    },
+    {
+      "id": "hyper-rag",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2504.08758",
+      "revision": "v1"
+    },
+    {
+      "id": "cross-granularity",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2508.11247",
+      "revision": "v1"
+    },
+    {
+      "id": "order-aware",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2604.12185",
+      "revision": "v1"
+    }
+  ]
+}

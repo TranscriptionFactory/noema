@@ -1,0 +1,30 @@
+{
+  "id": "graphrag",
+  "title": "Graph-based Retrieval-Augmented Generation",
+  "sources": [
+    {
+      "id": "global-graphrag",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2404.16130",
+      "revision": "v2"
+    },
+    {
+      "id": "hipporag",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2405.14831",
+      "revision": "v3"
+    },
+    {
+      "id": "lightrag",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2410.05779",
+      "revision": "v3"
+    },
+    {
+      "id": "kg2rag",
+      "kind": "paper",
+      "url": "https://arxiv.org/abs/2502.06864",
+      "revision": "v1"
+    }
+  ]
+}
