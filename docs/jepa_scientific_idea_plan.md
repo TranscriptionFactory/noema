@@ -1,6 +1,6 @@
 # JEPA Scientific-Idea Plan
 
-Status: P0 complete; P1 implemented, but acceptance failed; P2 blocked.
+Status: P0 and P1 complete; P2 deliberately deferred.
 
 ## Correction
 
@@ -126,10 +126,10 @@ This makes the predictive question meaningful: “Given what is known about this
 Start with the smallest model that can disprove the approach:
 
 1. Frozen observation features: existing deterministic `embed_text(..., dim=1024)`.
-2. Context encoder: per-card MLP followed by mean pooling into a 128-D `z_idea`.
+2. Context encoder: per-card linear projection followed by mean pooling into a 128-D `z_idea`.
 3. Target encoder: EMA copy of the per-card encoder.
 4. Predictor: `z_idea` plus a learned observation-type embedding to a target latent.
-5. Loss: Smooth-L1 latent prediction plus a small variance-floor term.
+5. Loss: Smooth-L1 latent prediction, a variance floor, and a margin ranking term that compares each training source with leave-one-source-out idea prototypes.
 6. Optimizer: AdamW, fixed seed, bounded CPU steps.
 
 Why hashing first: it reuses the dependency-free text path and tests whether idea-level predictive training adds value. It is not the final semantic encoder. If the JEPA layer cannot beat pooled 1024-D hashing, stop; adding a large pretrained model would only hide a bad objective.
@@ -208,9 +208,15 @@ Exit: corpus validator passes; no title/source/idea IDs enter feature tensors.
 
 ### P1 — Learn the scientific idea
 
-Implemented 2026-07-13 with the frozen 1024-D hashing features and fixed seed 7. Prediction improved over mean hashing (cosine error 0.4976 versus 0.8535), untrained and type-only validation losses (0.00389 versus 0.00738 and 0.00639), and source-ablation stability (0.9978 versus 0.9275). Same-idea similarity exceeded cross-idea similarity (0.8332 versus -0.0155); variance, effective rank, EMA, no-gradient, provenance, determinism, and artifact checks passed.
+Completed 2026-07-14 with frozen 1024-D hashing features, a simpler bias-free linear 128-D encoder, and a cross-idea margin ranking term. The term uses only training sources: its positive prototype excludes the query source, and the validation source remains absent from every training query and prototype.
 
-The trained held-out-source retrieval MRR was 0.6188 versus 0.7188 for mean hashing (top-1 0.375 versus 0.500). This required acceptance gate therefore failed. Per the plan, no model complexity or P2 graph integration was added; improve the corpus/objective before proceeding.
+Diagnostics on the original seed 7 failure showed source-dependent confusion: `weak-disentanglement` ranked as causal representation 5th, `iti` as representation engineering 4th, and `sae-scaling` as sparse autoencoders 2nd. The optimizer had already converged. Across the original encoder's seeds/source splits 0–7, retrieval MRR averaged 0.724 versus 0.787 for mean hashing and won only 1 of 8 runs (one tie), confirming that the fixed split was noisy but the failure was systematic.
+
+With the smaller encoder and ranking term, the unchanged 300-step seed 7 run passes every gate: prediction cosine error is 0.6838 versus 0.8535 for mean hashing; retrieval MRR is 0.7604 versus 0.7188 (top-1 0.625 versus 0.500); source stability is 0.9851 versus 0.9275; and same/cross-idea similarity is 0.5918 versus -0.0596. Train prediction loss falls from 0.00757 to 0.000079 and ranking loss from 0.0988 to 0.
+
+A linear-encoder ablation without the ranking gradient averaged 0.782 retrieval MRR versus 0.786 for hashing over seeds 0–7 and won 4 of 8 runs; the ranking term is therefore necessary rather than decorative. With it, a robustness sweep over seeds/source splits 0–15 gives mean retrieval MRR 0.8289 ± 0.0916 versus 0.7936 ± 0.0792 for mean hashing, with 9 wins, 4 ties, and 3 losses. Mean top-1 is 0.711 versus 0.656. Prediction and stability beat hashing in all 16 runs. This is a multi-split gain rather than a favorable-seed result, while the remaining losing splits document the corpus ceiling. No pretrained encoder, corpus rewrite, or P2 graph integration was added.
+
+The sweep is reproducible by running the command above with `--seed 0` through `--seed 15` and a distinct output directory for each seed.
 
 5. Implement one `idea_jepa.py` module using frozen hashing features.
 6. Train across idea bundles; derive `z_idea` from context cards.

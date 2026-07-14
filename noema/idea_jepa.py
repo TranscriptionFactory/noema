@@ -169,7 +169,7 @@ def run_idea_jepa(
     class Encoder(nn.Module):
         def __init__(self) -> None:
             super().__init__()
-            self.network = nn.Sequential(nn.Linear(1024, 128), nn.GELU(), nn.Linear(128, 128))
+            self.network = nn.Linear(1024, 128, bias=False)
 
         def forward(self, features):
             return self.network(features)
@@ -206,6 +206,8 @@ def run_idea_jepa(
             feature_map[bundle.id, source.id] = torch.tensor(observation_features(cards), dtype=torch.float32)
 
     train_masks = tuple(mask for mask in masks if mask.split == "train")
+    idea_index = {bundle.id: index for index, bundle in enumerate(bundles)}
+    retrieval_labels = torch.tensor([idea_index[mask.idea_id] for mask in train_masks], dtype=torch.long)
     train_sources = tuple(
         (bundle.id, source.id)
         for bundle in bundles
@@ -233,6 +235,7 @@ def run_idea_jepa(
         targets = []
         types = []
         idea_latents = []
+        source_latents = []
         for mask in train_masks:
             keys = tuple((mask.idea_id, source_id) for source_id in mask.context_source_ids)
             z_idea = pooled_sources(encoded, keys).mean(dim=0)
@@ -246,14 +249,30 @@ def run_idea_jepa(
             targets.append(target_encoded[target_slice])
             types.append(target_types)
             idea_latents.append(z_idea)
-        return torch.cat(predictions), torch.cat(targets), torch.cat(types), torch.stack(idea_latents)
+            source_latents.append(encoded[target_slice].mean(dim=0))
+        idea_latents = torch.stack(idea_latents)
+        source_latents = torch.stack(source_latents)
+        prototypes = torch.stack(
+            tuple(
+                pooled_sources(encoded, tuple(key for key in train_sources if key[0] == bundle.id)).mean(dim=0)
+                for bundle in bundles
+            )
+        )
+        logits = functional.normalize(source_latents) @ functional.normalize(prototypes).T
+        positives = functional.cosine_similarity(source_latents, idea_latents)
+        positive_mask = functional.one_hot(retrieval_labels, len(bundles))
+        logits = logits * (1 - positive_mask) + positives[:, None] * positive_mask
+        return torch.cat(predictions), torch.cat(targets), torch.cat(types), idea_latents, logits
 
     optimizer = torch.optim.AdamW(
         (*context_encoder.parameters(), *predictor.parameters(), *type_only.parameters()), lr=3e-3
     )
     losses: list[float] = []
+    retrieval_losses: list[float] = []
     for _ in range(steps):
-        predicted, target, types, idea_latents = training_batch(context_encoder, target_encoder, predictor)
+        predicted, target, types, idea_latents, retrieval_logits = training_batch(
+            context_encoder, target_encoder, predictor
+        )
         prediction_loss = functional.smooth_l1_loss(
             functional.normalize(predicted), functional.normalize(target)
         )
@@ -261,7 +280,12 @@ def run_idea_jepa(
             functional.normalize(type_only(types)), functional.normalize(target)
         )
         variance_loss = functional.relu(0.1 - idea_latents.std(dim=0, unbiased=False)).mean()
-        loss = prediction_loss + type_loss + 0.1 * variance_loss
+        positive_scores = retrieval_logits.gather(1, retrieval_labels[:, None]).squeeze(1)
+        negative_scores = retrieval_logits.masked_fill(
+            functional.one_hot(retrieval_labels, len(bundles)).bool(), float("-inf")
+        ).max(dim=1).values
+        retrieval_loss = functional.relu(0.1 + negative_scores - positive_scores).mean()
+        loss = prediction_loss + type_loss + 0.1 * variance_loss + 0.1 * retrieval_loss
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
@@ -269,6 +293,7 @@ def run_idea_jepa(
             for target_parameter, context_parameter in zip(target_encoder.parameters(), context_encoder.parameters()):
                 target_parameter.lerp_(context_parameter, 0.04)
         losses.append(prediction_loss.item())
+        retrieval_losses.append(retrieval_loss.item())
 
     metrics, idea_vectors, points, idea_edges, nearest = _evaluate_idea_jepa(
         bundles,
@@ -289,6 +314,8 @@ def run_idea_jepa(
     )
     metrics["train_initial_loss"] = losses[0]
     metrics["train_final_loss"] = losses[-1]
+    metrics["train_initial_retrieval_loss"] = retrieval_losses[0]
+    metrics["train_final_retrieval_loss"] = retrieval_losses[-1]
     metrics["finite_losses"] = all(torch.isfinite(torch.tensor(losses)).tolist()) and all(
         not isinstance(value, float) or value == value and abs(value) != float("inf") for value in metrics.values()
     )
@@ -331,7 +358,7 @@ def run_idea_jepa(
     }
     torch.save(checkpoint, output / "model.pt")
     ideas_payload = {
-        "model": {"architecture": "hashing-1024-mlp-128", "seed": seed, "steps": steps, "corpus_digest": digest},
+        "model": {"architecture": "hashing-1024-linear-128", "seed": seed, "steps": steps, "corpus_digest": digest},
         "ideas": {
             bundle.id: {
                 "title": bundle.title,
@@ -609,7 +636,7 @@ a{{color:#7dd3fc}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minm
 <p>Held-out source: <a href="{html.escape(sources[validation.target_source_id].url)}">{html.escape(validation.target_source_id)}</a></p>
 <p>Target card: {html.escape(target_card.text)}</p></section>
 <section><h2>Train, validation, and baselines</h2><table>{rows}</table><p>Leave-one-source-out drift is reported as trained and mean-hashing source stability.</p></section></div>
-<section><h2>Idea-latent similarity graph · PCA layout</h2><p><small>Each idea links to its two nearest learned neighbors; edge labels are cosine similarity. Exploratory only: retrieval acceptance failed, so this remains a sidecar diagnostic.</small></p><svg viewBox="0 0 600 225" role="img" aria-label="Similarity graph of idea latents with JEPA highlighted"><path d="M20 190H580M20 30V190" stroke="#475569" fill="none"/>{edges}{nodes}</svg></section>
+<section><h2>Idea-latent similarity graph · PCA layout</h2><p><small>Each idea links to its two nearest learned neighbors; edge labels are cosine similarity. Exploratory sidecar only; graph integration remains deferred.</small></p><svg viewBox="0 0 600 225" role="img" aria-label="Similarity graph of idea latents with JEPA highlighted"><path d="M20 190H580M20 30V190" stroke="#475569" fill="none"/>{edges}{nodes}</svg></section>
 <div class="grid"><section><h2>Nearest source cards</h2><ol>{nearest_cards}</ol></section>
 <section><h2>Limitations and contradictory evidence</h2><ul>{limitations}</ul></section></div>
 <h2>JEPA source and claim map</h2>{source_sections}

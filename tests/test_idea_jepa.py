@@ -53,7 +53,7 @@ class IdeaCorpusTests(unittest.TestCase):
         bundles = load_corpus(CORPUS)
         with tempfile.TemporaryDirectory() as tmpdir:
             outputs = [Path(tmpdir) / name for name in ("first", "second")]
-            results = [run_idea_jepa(CORPUS, output, steps=40, seed=7) for output in outputs]
+            results = [run_idea_jepa(CORPUS, output, steps=80, seed=7) for output in outputs]
 
             metrics = results[0].metrics
             self.assertTrue(all(math.isfinite(value) for value in metrics.values() if isinstance(value, float)))
@@ -64,6 +64,8 @@ class IdeaCorpusTests(unittest.TestCase):
             self.assertGreater(metrics["ema_delta"], 0)
             self.assertGreater(metrics["target_variance"], 1e-6)
             self.assertGreater(metrics["effective_rank"], 1)
+            self.assertTrue(results[0].acceptance_passed)
+            self.assertGreater(metrics["trained_retrieval_mrr"], metrics["mean_hashing_retrieval_mrr"])
 
             checkpoint = torch.load(outputs[0] / "model.pt", map_location="cpu", weights_only=False)
             self.assertEqual(checkpoint["corpus_digest"], corpus_digest(bundles))
