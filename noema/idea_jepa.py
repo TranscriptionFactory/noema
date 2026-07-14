@@ -270,7 +270,7 @@ def run_idea_jepa(
                 target_parameter.lerp_(context_parameter, 0.04)
         losses.append(prediction_loss.item())
 
-    metrics, idea_vectors, points, nearest = _evaluate_idea_jepa(
+    metrics, idea_vectors, points, idea_edges, nearest = _evaluate_idea_jepa(
         bundles,
         masks,
         feature_map,
@@ -345,7 +345,7 @@ def run_idea_jepa(
         json.dumps(ideas_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     (output / "jepa.html").write_text(
-        _render_idea_html(selected, masks, metrics, points, nearest, acceptance, digest), encoding="utf-8"
+        _render_idea_html(selected, masks, metrics, points, idea_edges, nearest, acceptance, digest), encoding="utf-8"
     )
     return IdeaJEPAResult(output, metrics, acceptance)
 
@@ -460,6 +460,19 @@ def _evaluate_idea_jepa(
         probabilities = singular.square() / singular.square().sum().clamp_min(1e-12)
         effective_rank = torch.exp(-(probabilities * probabilities.clamp_min(1e-12).log()).sum()).item()
         idea_matrix = torch.stack(tuple(idea_vectors[bundle.id] for bundle in bundles))
+        similarities = functional.normalize(idea_matrix) @ functional.normalize(idea_matrix).T
+        similarities.fill_diagonal_(-1)
+        nearest_idea_indices = similarities.topk(min(2, len(bundles) - 1), dim=1).indices.tolist()
+        idea_edges = tuple(
+            (bundles[left].id, bundles[right].id, similarities[left, right].item())
+            for left, right in sorted(
+                {
+                    tuple(sorted((source, target)))
+                    for source, targets in enumerate(nearest_idea_indices)
+                    for target in targets
+                }
+            )
+        )
         centered_ideas = idea_matrix - idea_matrix.mean(dim=0)
         _, _, axes = torch.linalg.svd(centered_ideas, full_matrices=False)
         points = centered_ideas @ axes[:2].T
@@ -503,7 +516,7 @@ def _evaluate_idea_jepa(
         "ema_delta": (_flat_parameters(target_encoder, torch) - target_start).norm().item(),
         "target_has_grad": any(parameter.grad is not None for parameter in target_encoder.parameters()),
     }
-    return metrics, idea_vectors, points, nearest
+    return metrics, idea_vectors, points, idea_edges, nearest
 
 
 def _rank(candidate_ids: list[str], scores: list[float], expected: str) -> int:
@@ -520,6 +533,7 @@ def _render_idea_html(
     masks: tuple[SourceMask, ...],
     metrics: dict[str, float | bool],
     points,
+    idea_edges,
     nearest,
     acceptance: bool,
     digest: str,
@@ -556,12 +570,30 @@ def _render_idea_html(
     point_values = points.tolist()
     minimum = [min(point[index] for point in point_values) for index in range(2)]
     maximum = [max(point[index] for point in point_values) for index in range(2)]
-    circles = "".join(
-        f'<circle cx="{30 + (point[0] - minimum[0]) / max(maximum[0] - minimum[0], 1e-9) * 540:.1f}" '
-        f'cy="{190 - (point[1] - minimum[1]) / max(maximum[1] - minimum[1], 1e-9) * 150:.1f}" '
-        f'r="{8 if bundle_id == selected.id else 5}" fill="{ "#fb7185" if bundle_id == selected.id else "#38bdf8" }">'
+    idea_ids = sorted(mask.idea_id for mask in masks if mask.split == "validation")
+    coordinates = {
+        bundle_id: (
+            30 + (point[0] - minimum[0]) / max(maximum[0] - minimum[0], 1e-9) * 540,
+            190 - (point[1] - minimum[1]) / max(maximum[1] - minimum[1], 1e-9) * 150,
+        )
+        for point, bundle_id in zip(point_values, idea_ids)
+    }
+    edges = "".join(
+        f'<line x1="{coordinates[left][0]:.1f}" y1="{coordinates[left][1]:.1f}" '
+        f'x2="{coordinates[right][0]:.1f}" y2="{coordinates[right][1]:.1f}" '
+        f'stroke="#64748b" stroke-width="{1 + max(0, similarity) * 3:.1f}" stroke-opacity=".7">'
+        f'<title>{html.escape(left)} ↔ {html.escape(right)} · cosine {similarity:.3f}</title></line>'
+        f'<text x="{(coordinates[left][0] + coordinates[right][0]) / 2:.1f}" '
+        f'y="{(coordinates[left][1] + coordinates[right][1]) / 2:.1f}" class="similarity-label">{similarity:.2f}</text>'
+        for left, right, similarity in idea_edges
+    )
+    nodes = "".join(
+        f'<circle cx="{coordinates[bundle_id][0]:.1f}" cy="{coordinates[bundle_id][1]:.1f}" '
+        f'r="{12 if bundle_id == selected.id else 9}" fill="{ "#fb7185" if bundle_id == selected.id else "#38bdf8" }">'
         f'<title>{html.escape(bundle_id)}</title></circle>'
-        for point, bundle_id in zip(point_values, sorted(mask.idea_id for mask in masks if mask.split == "validation"))
+        f'<text x="{coordinates[bundle_id][0]:.1f}" y="{coordinates[bundle_id][1] + 20:.1f}" '
+        f'class="idea-label">{html.escape(bundle_id)}</text>'
+        for bundle_id in idea_ids
     )
     target_card = next(card for card in selected.observations if card.source_id == validation.target_source_id)
     status = "PASS" if acceptance else "STOP — acceptance gates failed"
@@ -569,7 +601,7 @@ def _render_idea_html(
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JEPA scientific-idea diagnostic</title><style>
 :root{{color-scheme:dark;font-family:system-ui,sans-serif;background:#07111f;color:#dbeafe}}body{{max-width:1100px;margin:auto;padding:2rem}}
-a{{color:#7dd3fc}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}}section,.card{{background:#0f1d30;border:1px solid #253955;border-radius:12px;padding:1rem;margin:.7rem 0}}table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;padding:.35rem;border-bottom:1px solid #253955}}small{{color:#94a3b8}}svg{{width:100%;height:auto}}
+a{{color:#7dd3fc}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}}section,.card{{background:#0f1d30;border:1px solid #253955;border-radius:12px;padding:1rem;margin:.7rem 0}}table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;padding:.35rem;border-bottom:1px solid #253955}}small{{color:#94a3b8}}svg{{width:100%;height:auto}}.idea-label{{fill:#dbeafe;font-size:8px;text-anchor:middle}}.similarity-label{{fill:#94a3b8;font-size:7px;text-anchor:middle}}
 </style></head><body><h1>Joint-Embedding Predictive Architectures — scientific idea</h1>
 <p><b>{status}</b>. Frozen hashing observations → context encoder → pooled <code>z_idea</code> → type-conditioned predictor → no-gradient EMA targets.</p>
 <p><small>Corpus SHA-256: {digest}</small></p>
@@ -577,7 +609,7 @@ a{{color:#7dd3fc}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minm
 <p>Held-out source: <a href="{html.escape(sources[validation.target_source_id].url)}">{html.escape(validation.target_source_id)}</a></p>
 <p>Target card: {html.escape(target_card.text)}</p></section>
 <section><h2>Train, validation, and baselines</h2><table>{rows}</table><p>Leave-one-source-out drift is reported as trained and mean-hashing source stability.</p></section></div>
-<section><h2>Idea-latent PCA</h2><svg viewBox="0 0 600 220" role="img" aria-label="PCA of idea latents with JEPA highlighted"><path d="M20 190H580M20 30V190" stroke="#475569" fill="none"/>{circles}</svg></section>
+<section><h2>Idea-latent similarity graph · PCA layout</h2><p><small>Each idea links to its two nearest learned neighbors; edge labels are cosine similarity. Exploratory only: retrieval acceptance failed, so this remains a sidecar diagnostic.</small></p><svg viewBox="0 0 600 225" role="img" aria-label="Similarity graph of idea latents with JEPA highlighted"><path d="M20 190H580M20 30V190" stroke="#475569" fill="none"/>{edges}{nodes}</svg></section>
 <div class="grid"><section><h2>Nearest source cards</h2><ol>{nearest_cards}</ol></section>
 <section><h2>Limitations and contradictory evidence</h2><ul>{limitations}</ul></section></div>
 <h2>JEPA source and claim map</h2>{source_sections}

@@ -73,7 +73,7 @@ class IdeaCorpusTests(unittest.TestCase):
             self.assertTrue(all(len(value["vector"]) == 128 for value in ideas["ideas"].values()))
             self.assertTrue(all(math.isfinite(item) for value in ideas["ideas"].values() for item in value["vector"]))
             diagnostic = (outputs[0] / "jepa.html").read_text(encoding="utf-8")
-            for label in ("source and claim map", "source-held-out", "baselines", "PCA", "effective rank", "Limitations"):
+            for label in ("source and claim map", "source-held-out", "baselines", "similarity graph", "PCA", "two nearest", "effective rank", "Limitations"):
                 self.assertIn(label, diagnostic)
             for source in next(bundle for bundle in bundles if bundle.id == "jepa").sources:
                 self.assertIn(source.url, diagnostic)
