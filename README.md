@@ -20,6 +20,16 @@ uv run --extra jepa noema jepa-image-demo --output jepa_image_demo.html
 
 This architecture-only demo uses generated 32×32 shape images. It is not a scientific-idea embedding or a full I-JEPA reproduction; it predicts masked latent representations, not pixels.
 
+## Scientific-idea JEPA experiment
+
+The committed corpus contains source-grounded cards for eight scientific ideas. Train the frozen-hashing experiment and write its checkpoint, idea vectors, and standalone JEPA diagnostic with:
+
+```bash
+uv run --extra jepa noema jepa-idea --corpus data/ideas --idea jepa --output artifacts/jepa_idea
+```
+
+`ideas.json` is a sidecar experiment artifact. Its learned vectors are not written to `MemoryGraph.Node.embedding`, whose query vectors remain in the hashing space.
+
 Current prototype is local + dependency-free for Python core: typed nodes/edges/hyperedges, deterministic toy embeddings, hybrid vector+graph retrieval, temporal/provenance metadata, contradiction-aware message passing, and HTML/DOT/JSON visualization. The optional `ui/` Vite app ports the codebase-memory-mcp graph UI pattern for a React Three.js 3D view powered by `noema.layout3d`.
 
 See `docs/graph_features_usage.md` for preview commands, saved-graph workflows, and React UI usage.

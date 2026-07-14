@@ -47,6 +47,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     jepa = subparsers.add_parser("jepa-image-demo", help="Run the architecture-only image JEPA demo.")
     jepa.add_argument("--output", type=Path, default=Path("jepa_image_demo.html"), help="Standalone diagnostic HTML path.")
+
+    idea_jepa = subparsers.add_parser("jepa-idea", help="Train the source-grounded scientific-idea JEPA experiment.")
+    idea_jepa.add_argument("--corpus", type=Path, default=Path("data/ideas"), help="Idea corpus directory.")
+    idea_jepa.add_argument("--idea", default="jepa", help="Idea to highlight in the diagnostic.")
+    idea_jepa.add_argument("--output", type=Path, default=Path("artifacts/jepa_idea"), help="Artifact directory.")
+    idea_jepa.add_argument("--steps", type=int, default=300, help="Bounded CPU optimizer steps.")
+    idea_jepa.add_argument("--seed", type=int, default=7, help="Deterministic training seed.")
     return parser
 
 
@@ -62,6 +69,20 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("jepa-image-demo requires the 'jepa' extra; run with: uv run --extra jepa noema jepa-image-demo")
         result = run_demo(args.output)
         print(f"wrote architecture-only image JEPA diagnostic: {args.output} (loss {result.initial_loss:.4f} -> {result.final_loss:.4f})")
+        return 0
+    if args.command == "jepa-idea":
+        try:
+            from .idea_jepa import run_idea_jepa
+
+            result = run_idea_jepa(
+                args.corpus, args.output, idea=args.idea, steps=args.steps, seed=args.seed
+            )
+        except ModuleNotFoundError as exc:
+            if exc.name != "torch":
+                raise
+            parser.error("jepa-idea requires the 'jepa' extra; run with: uv run --extra jepa noema jepa-idea")
+        status = "passed" if result.acceptance_passed else "stopped at failed acceptance gates"
+        print(f"wrote scientific-idea JEPA artifacts: {args.output} ({status})")
         return 0
     if args.command == "demo":
         graph = build_demo_graph()

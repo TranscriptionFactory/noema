@@ -1,6 +1,6 @@
 # JEPA Scientific-Idea Plan
 
-Status: P0 complete; P1 implementation in progress.
+Status: P0 complete; P1 implemented, but acceptance failed; P2 blocked.
 
 ## Correction
 
@@ -208,7 +208,9 @@ Exit: corpus validator passes; no title/source/idea IDs enter feature tensors.
 
 ### P1 — Learn the scientific idea
 
-In progress 2026-07-13. Acceptance gates remain unchanged; P2 is blocked until every gate passes.
+Implemented 2026-07-13 with the frozen 1024-D hashing features and fixed seed 7. Prediction improved over mean hashing (cosine error 0.4976 versus 0.8535), untrained and type-only validation losses (0.00389 versus 0.00738 and 0.00639), and source-ablation stability (0.9978 versus 0.9275). Same-idea similarity exceeded cross-idea similarity (0.8332 versus -0.0155); variance, effective rank, EMA, no-gradient, provenance, determinism, and artifact checks passed.
+
+The trained held-out-source retrieval MRR was 0.6188 versus 0.7188 for mean hashing (top-1 0.375 versus 0.500). This required acceptance gate therefore failed. Per the plan, no model complexity or P2 graph integration was added; improve the corpus/objective before proceeding.
 
 5. Implement one `idea_jepa.py` module using frozen hashing features.
 6. Train across idea bundles; derive `z_idea` from context cards.
